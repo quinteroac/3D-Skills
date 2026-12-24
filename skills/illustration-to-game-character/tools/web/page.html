@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{title}}</title>
+<style>
+:root { --ink: #1d1b2e; --paper: #fbf9f6; --accent: #7d5bb0; --accent-soft: #e6dcf4; --line: #cfc6dd; font-family: "Avenir Next", "Nunito Sans", "Segoe UI", Ubuntu, Cantarell, system-ui, sans-serif; color: var(--ink); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #87b5d8; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 18px; background: var(--paper); z-index: 5; }
+#dialogue { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(900px, calc(100% - 32px)); display: flex; flex-direction: column; gap: 10px; }
+#box { position: relative; background: var(--paper); border-radius: 6px 22px 6px 22px; padding: 26px 30px 22px; min-height: 118px; cursor: pointer; box-shadow: 0 10px 34px rgb(29 27 46 / .28); }
+#name { position: absolute; top: -16px; left: 22px; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; padding: 5px 16px; border-radius: 4px 12px 4px 12px; }
+#name:empty { display: none; }
+#text { margin: 0; font-size: clamp(17px, 2.1vw, 21px); line-height: 1.5; text-wrap: pretty; }
+#next { position: absolute; right: 20px; bottom: 14px; width: 0; height: 0; border: 7px solid transparent; border-top: 9px solid var(--accent); border-bottom: 0; animation: nod 1.1s ease-in-out infinite; }
+@keyframes nod { 50% { transform: translateY(4px); } }
+#choices { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+#choices:empty { display: none; }
+button { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--paper); border-radius: 4px 12px 4px 12px; padding: 9px 16px; transition: background .15s; }
+button:hover { background: var(--accent-soft); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#choices button { font-weight: 600; font-size: 16px; padding: 12px 20px; box-shadow: 0 6px 18px rgb(29 27 46 / .2); }
+#toggle { position: fixed; top: 16px; right: 16px; font-weight: 600; font-size: 15px; }
+#panel { position: fixed; top: 66px; right: 16px; width: 252px; max-height: calc(100% - 280px); overflow: auto; background: var(--paper); border-radius: 6px 18px 6px 18px; padding: 14px 16px; box-shadow: 0 10px 34px rgb(29 27 46 / .28); font-size: 14px; }
+#panel fieldset { border: 0; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+#panel legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+#panel button { padding: 6px 11px; font-size: 14px; }
+#panel label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+#panel input { accent-color: var(--accent); width: 16px; height: 16px; }
+#hint { position: fixed; top: 18px; left: 18px; margin: 0; max-width: min(420px, calc(100% - 210px)); color: #fff; font-size: 15px; font-weight: 600; text-shadow: 0 1px 6px rgb(29 27 46 / .75); }
+.bare #dialogue, .bare #toggle, .bare #panel, .bare #hint { display: none; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { #next { animation: none; } }
+@media (max-width: 560px) { #box { padding: 24px 18px 20px; } #choices button { flex: 1 1 100%; } }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="loading">{{loading}}</div>
+<p id="hint"></p>
+<button id="toggle"></button>
+<div id="panel" hidden></div>
+<div id="dialogue"><div id="choices"></div><div id="box"><div id="name"></div><p id="text" aria-live="polite"></p><span id="next" hidden></span></div></div>
+{{data}}
+<script>{{script}}</script>
+</body>
+</html>

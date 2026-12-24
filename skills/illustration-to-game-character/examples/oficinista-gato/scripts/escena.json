@@ -1,0 +1,153 @@
+{
+ "title": "El banco de las doce",
+ "lang": "es",
+ "who": "Ella",
+ "names": {
+  "sorbo": "Beber café",
+  "acariciar": "Acariciar al gato",
+  "reposo": "Reposo"
+ },
+ "text": {
+  "loading": "Cargando…",
+  "panel": "Probar controles",
+  "expressions": "Expresiones",
+  "clips": "Animaciones",
+  "springs": "Física del pelo",
+  "hint": "Te sigue con la mirada. Toca al gato o la taza."
+ },
+ "camera": {
+  "fov": 24.6,
+  "position": [
+   0,
+   -0.17,
+   0
+  ],
+  "target": [
+   0,
+   -0.17,
+   -2.75
+  ],
+  "move": [
+   0.09,
+   0.03
+  ],
+  "minAspect": 0.52
+ },
+ "puppet": {
+  "position": [
+   0,
+   -0.63,
+   -2.7
+  ],
+  "scale": 1.2
+ },
+ "face": "cabeza",
+ "lookRange": 1100,
+ "first": "hola",
+ "touch": [
+  {
+   "bone": "gato_cabeza",
+   "radius": 330,
+   "play": "acariciar"
+  },
+  {
+   "bone": "mano_t",
+   "radius": 230,
+   "play": "sorbo"
+  }
+ ],
+ "lines": {
+  "hola": {
+   "text": "Ah, hola. Este banco es el único sitio tranquilo de toda la oficina.",
+   "expression": "neutra",
+   "to": "gato"
+  },
+  "gato": {
+   "text": "Bueno, tranquilo… hasta que llegó este.",
+   "expression": "sonrisa",
+   "look": [
+    -0.3,
+    -1
+   ],
+   "choices": [
+    {
+     "text": "¿Cómo se llama?",
+     "to": "nombre"
+    },
+    {
+     "text": "¿Qué estás bebiendo?",
+     "to": "cafe"
+    }
+   ]
+  },
+  "nombre": {
+   "text": "No tiene nombre. Viene todos los días a las doce y se me sube encima.",
+   "expression": "neutra",
+   "play": "acariciar",
+   "to": "nombre2"
+  },
+  "nombre2": {
+   "text": "Creo que me ha contratado él a mí.",
+   "expression": "alegre",
+   "choices": [
+    {
+     "text": "¿Y el café?",
+     "to": "cafe"
+    },
+    {
+     "text": "Hacéis buen equipo",
+     "to": "quedas"
+    }
+   ]
+  },
+  "cafe": {
+   "text": "Café solo. Sin azúcar, sin leche y sin reuniones.",
+   "expression": "sonrisa",
+   "play": "sorbo",
+   "delay": 3.6,
+   "to": "quedas"
+  },
+  "quedas": {
+   "text": "Me quedan diez minutos de descanso. ¿Te sientas?",
+   "expression": "neutra",
+   "look": [
+    0,
+    0.1
+   ],
+   "choices": [
+    {
+     "text": "Claro",
+     "to": "si"
+    },
+    {
+     "text": "Tengo que irme",
+     "to": "no"
+    }
+   ]
+  },
+  "si": {
+   "text": "Perfecto. Haz sitio, que pesa más de lo que parece.",
+   "expression": "alegre",
+   "choices": [
+    {
+     "text": "Volver a empezar",
+     "to": "hola"
+    }
+   ]
+  },
+  "no": {
+   "text": "Vaya. Bueno, él tampoco piensa moverse de aquí.",
+   "expression": "triste",
+   "look": [
+    -0.3,
+    -0.8
+   ],
+   "choices": [
+    {
+     "text": "Volver a empezar",
+     "to": "hola"
+    }
+   ]
+  }
+ }
+}

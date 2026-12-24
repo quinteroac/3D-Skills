@@ -1,0 +1,3 @@
+Edit <Picture 1>. This is a layer for an animated game puppet: the lying body of the cat without its head and without its tail. Remove the head completely with ears and whiskers: the white chest and the striped shoulders continue upwards into a short rounded furry neck. Remove the striped tail completely: where it was, the hind leg, the white belly fur and the striped haunch are painted in. Keep both white front paws and the striped back. The whole background is one plain flat pure green (#00FF00), uniform, with no gradient, no shadow and no glow.
+
+Everything that remains stays exactly in the same position and at the same size as in <Picture 1>, pixel by pixel, same line art, same fur pattern, same colors, same soft anime style. Nothing is enlarged, moved or centered.

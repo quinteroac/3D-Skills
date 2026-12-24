@@ -1,0 +1,3 @@
+Edit <Picture 1>. This is a layer for an animated game puppet: only the cat. Keep only the tabby cat: head with both ears, yellow-green eyes, whiskers, white chest, both white front paws, striped back, hind leg, and the complete striped tail curled at the right. Remove everything else: no woman, no hand, no arm, no sleeve, no cup, no clothes, no lap. The fur that was hidden under the hand and the sleeve is painted in completely, so the cat is whole. The whole background is one plain flat pure green (#00FF00), uniform, with no gradient, no shadow and no glow.
+
+Everything that remains stays exactly in the same position, same size, same line art, same colors, same soft anime style.

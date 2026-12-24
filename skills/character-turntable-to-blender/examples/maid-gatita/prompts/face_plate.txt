@@ -1,0 +1,5 @@
+Edit <Picture 1>. Make a face texture plate for a 3D model: the same anime girl's head as a smooth bald mannequin head, exact front view, perfectly symmetrical, head level, centered. Remove all hair, the hat, the hair clips and the clothes. Plain skin everywhere on the forehead, temples, cheeks, ears and neck.
+
+Keep exactly the same face as <Picture 1>: large blue eyes with the same iris gradient, dark upper lashes with a small wing, thin light blue eyebrows, small nose hint, small closed calm mouth, soft pink blush on the cheeks. Eyes, eyebrows and lashes completely visible and unobstructed.
+
+Clean anime cel style with flat even skin color, no shadows on the skin, no neck shadow, thin line art, plain flat light gray background, no text.

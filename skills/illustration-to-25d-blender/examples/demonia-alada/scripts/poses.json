@@ -1,0 +1,9 @@
+{"poses": [
+  {"name": "A", "png": "capas/pose_a.png", "frame": 0},
+  {"name": "P22", "png": "capas/pose_22.png", "frame": 22, "crop": [150, 290, 500, 896]},
+  {"name": "P34", "png": "capas/pose_34.png", "frame": 34, "crop": [140, 215, 500, 896]},
+  {"name": "P46", "png": "capas/pose_46.png", "frame": 46, "crop": [190, 225, 490, 878]},
+  {"name": "P58", "png": "capas/pose_58.png", "frame": 58, "crop": [160, 180, 580, 1040]},
+  {"name": "P70", "png": "capas/pose_70.png", "frame": 70, "crop": [90, 160, 640, 1146]},
+  {"name": "B", "png": "capas/pose_b_sonrisa.png", "frame": 83}
+]}

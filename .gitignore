@@ -1,0 +1,8 @@
+# local projects made with the skills (drafts, videos, .blend files)
+/proyectos/
+
+__pycache__/
+*.pyc
+*.blend1
+.DS_Store
+.claude/

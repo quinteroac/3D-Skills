@@ -1,0 +1,3 @@
+Edit <Picture 1>. This is a layer for an animated game puppet: only the tail of the cat, in the lower right part of the picture where it already is. Erase the head, the body, the legs and the paws and paint green there. Keep the complete striped tail with its dark tip untouched. The base of the tail, at the right, ends in a rounded furry stump. The whole background is one plain flat pure green (#00FF00), uniform, with no gradient, no shadow and no glow.
+
+Everything that remains stays exactly in the same position and at the same size as in <Picture 1>, pixel by pixel, same line art, same fur pattern, same colors, same soft anime style. Nothing is enlarged, moved or centered.
