@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.environ
 import charkit as ck
 from charkit import *
 OUT = os.path.abspath(sys.argv[sys.argv.index("--") + 1]) if "--" in sys.argv else HERE + "/starter.blend"
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
 END = 120
 # Pixels -> metres.  K = body height in metres / body height in pixels, FLOOR = pixel row of the soles, CX = column of the body axis.
 K, FLOOR, CX = 1.60 / 2336, 2550, 768
