@@ -8,13 +8,13 @@ No AI model needed. Use it to check the computer and as a template of portrait.j
 
   uv run -q --script examples/starter.py /tmp/fox                                                       drawings, plan.json, portrait.json, song.wav
   tools/plan.py /tmp/fox/plan.json --out /tmp/fox/plan                                                  the plan the user would approve
-  blender -b --factory-startup --python tools/blender/portrait.py -- /tmp/fox/portrait.json --out /tmp/fox/renders/fox.blend
+  blender -b --factory-startup --python-exit-code 1 --python tools/blender/portrait.py -- /tmp/fox/portrait.json --out /tmp/fox/renders/fox.blend
   python3 tools/render.py /tmp/fox/renders/fox.blend --out /tmp/fox/renders/fox.mp4 --height 640
   tools/check.py /tmp/fox/renders/fox.mp4 --plan /tmp/fox/plan.json
 
 With music:
   tools/music.py listen /tmp/fox/song.wav --out /tmp/fox/song
-  blender -b --factory-startup --python tools/blender/portrait.py -- /tmp/fox/portrait_music.json --out /tmp/fox/renders/fox_music.blend
+  blender -b --factory-startup --python-exit-code 1 --python tools/blender/portrait.py -- /tmp/fox/portrait_music.json --out /tmp/fox/renders/fox_music.blend
   python3 tools/render.py /tmp/fox/renders/fox_music.blend --out /tmp/fox/renders/fox_music.mp4 --height 640"""
 import json, os, sys, wave
 import numpy as np
@@ -98,9 +98,10 @@ portrait = {
         {"type": "particles", "shape": "snow", "area": [-60, -400, 1060, 900], "z": [-850, -300], "count": 90, "size": [7, 16]}, {"type": "particles", "shape": "snow", "area": [-60, -500, 1060, 700], "z": [250, 500], "count": 14, "size": [16, 30], "opacity": .7},
         {"type": "steam", "after": "mug", "at": [625, 986], "size": [260, 330], "strength": .55}, {"type": "flame", "after": "candle", "at": [250, 962], "size": [70, 128], "strength": {"base": .95, "noise": [[.07, .5, 1]]}},
         {"type": "glow", "after": "candle", "at": [250, 900], "size": 520, "color": "#ffb25a", "strength": {"base": .34, "noise": [[.05, .4, 1]]}}, {"type": "light", "at": [250, 900], "radius": 620, "color": "#ffb56b", "strength": {"base": .55, "noise": [[.09, .4, 1]]}, "not": ["night", "trees"]}],
-    "camera": {"x": {"swing": [[14, 12]]}, "y": {"swing": [[5, 12, .25]]}}}
+    "camera": {"x": {"swing": [[14, 12]]}, "y": {"swing": [[5, 12, .25]]}},
+    "sound": {"space": "room", "loudness": -24, "sounds": [{"sound": "wind", "level": 0}, {"sound": "fire", "level": -5, "pan": -.4}, {"sound": "cloth", "level": -9, "at": "breaths"}]}}      # made by code, tools/sound.py: snow wind, the candle, the scarf
 json.dump(portrait, open(OUT + "/portrait.json", "w"), indent=1)
-song = {**portrait, "name": "fox_music", "music": {"file": "song.wav", "analysis": "song.json"}}; del song["seconds"], song["loop"]
+song = {**portrait, "name": "fox_music", "music": {"file": "song.wav", "analysis": "song.json"}}; del song["seconds"], song["loop"]; song["sound"] = {**portrait["sound"], "loudness": -15}
 song["tracks"] = [{"bone": "body", "y": follow(["breath", -4], ["beat", 3]), "roll": follow(["sway", .5]), "sx": {"base": 1, "follow": [["breath", .014]]}, "sy": {"base": 1, "follow": [["breath", .010], ["beat", -.006]]}}, {"bone": "head", "y": follow(["breath", 2, .25], ["beat", 3, .04]), "roll": follow(["sway", .7, .06]), "pitch": follow(["breath", -.8, .2])}, *portrait["tracks"][2:4],
                   {"bone": "tail_1", "roll": follow(["sway", 2])}, {"bone": "tail_2", "roll": follow(["sway", 4, .1])}, {"bone": "tail_3", "roll": follow(["sway", 8, .2])}]
 song["springs"] = [{**q, "kick": [["bar", 5]]} for q in portrait["springs"]]
@@ -108,7 +109,7 @@ song["elements"] = [{**e, "strength": {**e["strength"], "follow": [["low", .35 i
 json.dump(song, open(OUT + "/portrait_music.json", "w"), indent=1)
 
 f = lambda x0, y0, x1, y1: [round(q, 3) for q in (x0 / W, y0 / H, x1 / W, y1 / H)]
-json.dump({"title": "Fox by the candle", "image": "original.png", "settings": [["Length", "12 s, loop"], ["Format", "1000x1250, 30 fps"], ["Music", "none"]], "columns": ["#", "What", "Movement", "Strength", "With music"], "rows": [
+json.dump({"title": "Fox by the candle", "image": "original.png", "settings": [["Length", "12 s, loop"], ["Format", "1000x1250, 30 fps"], ["Music", "none"], ["Sound", "soft wind, the candle, the scarf"]], "columns": ["#", "What", "Movement", "Strength", "With music"], "rows": [
     {"box": f(310, 740, 690, 1100), "cells": ["Body", "breathes, 4 s", "medium", "a small bounce on every beat"]}, {"box": f(345, 405, 655, 535), "cells": ["Eyes", "blinks now and then, small looks", "normal", "the same"]}, {"box": f(260, 140, 740, 340), "cells": ["Ears and tuft", "a twitch from time to time, wind", "soft", "moves on every bar"]},
     {"box": f(690, 690, 960, 1100), "cells": ["Tail", "slow swing, 6 s", "medium", "side to side with the beat"]}, {"box": f(365, 700, 470, 965), "cells": ["Scarf", "wind", "soft", "pushed on every bar"]}, {"box": f(170, 830, 330, 1000), "cells": ["Candle", "flame, and its light on the fox", "soft", "grows with the bass"]},
     {"box": f(540, 700, 720, 1000), "cells": ["Mug", "steam", "soft", "the same"]}, {"box": f(20, 20, 720, 320), "cells": ["Sky", "stars twinkle, snow falls", "soft", "more snow in the loud part"]}, {"box": f(30, 430, 200, 900), "cells": ["Trees", "wind", "very soft", "the same"]}],

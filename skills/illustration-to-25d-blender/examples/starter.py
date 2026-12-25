@@ -1,15 +1,16 @@
 """Smallest complete 2.5D scene, with pictures it draws itself: a winged ghost flies to the camera in a red hall. No AI model needed.
 
-  blender -b --factory-startup --python examples/starter.py -- /tmp/starter        -> /tmp/starter/starter.blend  (a few seconds)
-  tools/render.sh /tmp/starter/starter.blend /tmp/starter/starter.mp4 1 60 540x968
+  blender -b --factory-startup --python-exit-code 1 --python examples/starter.py -- /tmp/starter        -> /tmp/starter/starter.blend  (a few seconds)
+  tools/sound.py make /tmp/starter/sound.json --out /tmp/starter/sound.wav
+  AUDIO=/tmp/starter/sound.wav tools/render.sh /tmp/starter/starter.blend /tmp/starter/starter.mp4 1 60 540x968
 
 It touches every part of the kit, in the order a real scene uses it. Copy it to <project>/scripts/escena.py, replace the drawn pictures by
-the real cut-outs and the numbers by the ones measured in the video. The finished version of the same idea is examples/demonia-alada/.
+the real cut-outs and the numbers by the ones measured in the video. Finished versions: examples/demonia-alada/ (a character) and examples/puesto-ramen/ (a place).
 """
 import math, os, sys
 import numpy as np
 sys.path.insert(0, os.environ.get("KIT25", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../tools/blender")))
-import bpy, kit25 as k
+import bpy, json, kit25 as k, set25 as t_
 OUT = os.path.abspath(sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "/tmp/starter"); os.makedirs(OUT, exist_ok=True); N = 60; F = np.arange(N)
 
 # ---------------------------------------------------------------- stand-ins for the pictures of a real project
@@ -63,8 +64,15 @@ for side in (1, -1):
         beat = np.interp(f, [0, 10, 18, 29, 42, 59], [35, 38, 72, -48, 45, 52]); tw = np.interp(f, [10, 18, 27, 38], [0, 25, 58, 0]); lag = np.interp(f - 3, [0, 10, 18, 29, 42, 59], [35, 38, 72, -70, 45, 52])
         k.aim(arm, int(f) + 1, [(beat, 0, tw), (.5 * beat + .5 * lag, 5, tw), (lag, 5, tw)])
 
-# ---------------------------------------------------------------- 4. hall on its geometry, wet floor, camera drift, finish
-room = S.coll("ROOM"); bg, mbg = k.background(f"{OUT}/plate.glb", plate, room); X3 = k.co(bg); q = k.picture_uv(X3); pt, nor = k.plane_fit(X3[q[:, 1] > .85]); k.mirror_floor(bg, np.abs((X3 - pt) @ nor) < .05, plate, pt, nor, cast, strength=.7)
+# ---------------------------------------------------------------- 4. something of the set made by code: a lamp that swings, its light on the wall, embers. In a real shot kit25.Signals moves it
+hook = S.empty("Hook", S.place(.16, .02, 3.2), coll=S.coll("LAMP")); r = .16; prof = [(.4 * r, -.42), (.8 * r, -.45), (r, -.56), (r, -.70), (.8 * r, -.81), (.4 * r, -.84)]
+paper = t_.glowing("Paper", (1, .42, .12), edge=(.8, .10, .02), lines=t_.stripes(across=9, around=6, color=(.2, .02, .01), top=-.42, bottom=-.84)); iron = t_.cel("Iron", (.03, .02, .03))
+t_.Shape().turn(prof).make("Lamp", [paper], parent=hook, ink=.008); t_.Shape().tube([(0, 0, 0), (0, 0, -.42)], .008).turn([(0, -.39), (.07, -.39), (.07, -.43), (0, -.43)]).make("Cord", [iron], parent=hook); t_.spin(hook, t_.pendulum(7, 38)); t_.flakes("Embers", 24, size=.03, fall=-.5, color=(1, .35, .08), gain=3)
+
+# ---------------------------------------------------------------- 5. hall on its geometry, wet floor, camera drift, finish
+room = S.coll("ROOM"); bg, mbg = k.background(f"{OUT}/plate.glb", plate, room); X3 = k.co(bg); q = k.picture_uv(X3); pt, nor = k.plane_fit(X3[q[:, 1] > .85]); light = t_.Lamp("LampLight", (1, .45, .15), power=6, radius=1.1, loc=(0, 0, -.63), parent=hook, on=[mbg], wash=.8); light.key(t_.flicker(.15, drops=.6)); k.mirror_floor(bg, np.abs((X3 - pt) @ nor) < .05, plate, pt, nor, cast, strength=.7)
 k.key(S.rig, "location", {1: (0, 0, 0), N: (.12, .25, 0)}); c = S.cam.data; c.dof.use_dof = True
 for f in F: c.dof.focus_distance = float(depth[f]); c.dof.keyframe_insert("focus_distance", frame=int(f) + 1)
+# the sound of it, for tools/sound.py: the frames are those of the tables above, counted from 0
+json.dump({"frames": N, "fps": 24, "space": "hall", "sounds": [{"sound": "wind", "level": -8}, {"sound": "wings", "level": 0, "size": 1.3, "at": [25, 55], "pan": 0}, {"sound": "whoosh", "level": -8, "at": [40]}, {"sound": "creak", "level": -12, "pan": -.6, "size": .5, "at": {"every": 19, "from": 9.5}}]}, open(f"{OUT}/sound.json", "w"), indent=1)
 c.dof.aperture_fstop = 8; k.finish(glow=.3, vignette=.3, samples=32, motion_blur=.28); k.save(f"{OUT}/starter.blend"); print(f"floor normal {nor.round(2)}, depth {depth[0]:.2f} -> {depth[-1]:.2f} m")

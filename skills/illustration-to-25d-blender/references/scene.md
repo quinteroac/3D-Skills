@@ -25,16 +25,18 @@ S.place(u, v, d) = ((u - .5) * d / f,  d,  -(v - .5) * H/W * d / f)        f = f
 |---|---|
 | `Stage(picture, fov_x, res, fps, frames)` | empty scene and matching camera on a rig (`S.rig`, `S.cam`), `S.place`, `S.coll`, `S.empty` |
 | `Mat(name, png, second=, gain=, glow=)` | unlit material of a cut-out. Values that can be keyed with `.key(name, {frame: value})`: `gain` (light), `fade` (opacity), `mix` (towards the second picture: expressions), `glow` (extra light on saturated red) |
-| `layer(name, png, box, depth, mat, relief=, push=, head=, parent=)` | relief mesh of a cut-out. `box = box_of("x.json")` puts it where it was drawn. `push(U, V)` = metres away from the camera, per vertex |
+| `layer(name, png, box, depth, mat, relief=, push=, head=, volume=, parent=)` | relief mesh of a cut-out. `volume` = 1 makes it round, as if turned on a lathe: a bottle, a bell, a trunk. `box = box_of("x.json")` puts it where it was drawn. `push(U, V)` = metres away from the camera, per vertex |
 | `Motion("analisis/movimiento.npz")` with `.bind(ob, pose, root)`, `.fade(mat, ob, pose)`, `.light(mat, pose)` | every point of the drawing goes where the video takes it, and neighbours meet while they fade (output of `flow.py`) |
 | `morph_key(ob, name, src, dst, to_ob)` | shape key that bends one drawing into the layout of another, from matching landmarks. For shots without a reference video |
 | `chain(ob, name, points)` + `aim(arm, frame, [(angle, toward, twist), ...], side)` | bones along picture points, keyed by absolute direction |
 | `fold_key(ob, name, points, amount)` | shape key that closes a fan: hand feathers, tail, fingers |
 | `wind(ob, weight, phase, amp, freq, waves, stream)` + `wind_key(mod, "Fuerza" or "Arrastre", {...})` | travelling wave, strongest at the loose end; gusts and drag can be keyed |
-| `background(glb, plate, coll, glow)` | room with the plate projected from the camera, and a closed copy behind it that hides the gaps |
+| `background(glb, plate, coll, glow, behind=)` | room with the plate projected from the camera, and a closed copy behind it that hides the gaps. `behind` = the plate without the things in front, for a camera that travels far |
+| `Mat.light(ob= or box=, radius, soft, rgb)` | an area of a painted picture that can be lit, coloured or put out |
+| `Signals("analisis/senales.json")` with `.swing`, `.light`, `.air`, `.camera` | things, lamps, steam and camera move as `signals.py` measured in the video: [set.md](set.md) |
 | `split`, `plane_fit`, `mirror_floor(floor, plate, point, normal, cast, strength)` | wet floor: the cast hangs mirrored below it and darkens and colours the painting |
 | `key`, `set_interp`, `curves`, `ramp`, `pic`, `co`, `attr`, `picture_uv` | small helpers |
-| `finish(glow, threshold, vignette, dispersion, samples, motion_blur)` / `save(path)` | compositor and render settings / packed .blend |
+| `finish(glow, threshold, vignette, dispersion, grain, halation, samples, motion_blur)` / `save(path)` | compositor and render settings / packed .blend |
 
 Materials are DITHERED: they write depth, so depth of field, motion blur and layers that cross each other work without sorting.
 

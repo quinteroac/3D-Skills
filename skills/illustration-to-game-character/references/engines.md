@@ -74,7 +74,7 @@ Bones, skin, clips and the blend shape `blink` are plain glTF 2.0, so an importe
 ## Ren'Py and engines that show pictures or video (engine not tested here)
 
 ```
-blender -b export/name.blend --python tools/blender/frames.py -- --clip idle --out frames/idle --size 1080 --fps 15 --blink 1.2,4.1 --shape mouth_smile=1
+blender -b export/name.blend --python-exit-code 1 --python tools/blender/frames.py -- --clip idle --out frames/idle --size 1080 --fps 15 --blink 1.2,4.1 --shape mouth_smile=1
 ```
 
 One sequence for each combination that the story needs, for example idle with each expression. They all share the framing, so they can replace each other without a jump. Gaze and speech by letters are lost. About one second per picture. `--webm` adds a video with transparency; check that the engine reads the transparency of VP9 before relying on it.

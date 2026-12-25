@@ -30,10 +30,12 @@ Try everything but the drawings with a fox made by code, in about a minute and w
 
 ```
 uv run -q --script examples/starter.py /tmp/fox
-blender -b --factory-startup --python tools/blender/portrait.py -- /tmp/fox/portrait.json --out /tmp/fox/renders/fox.blend
+blender -b --factory-startup --python-exit-code 1 --python tools/blender/portrait.py -- /tmp/fox/portrait.json --out /tmp/fox/renders/fox.blend
 python3 tools/render.py /tmp/fox/renders/fox.blend --out /tmp/fox/renders/fox.mp4 --draft
 tools/check.py /tmp/fox/renders/fox.mp4 --plan /tmp/fox/plan.json
 ```
+
+`--python-exit-code 1` goes in every Blender command, before `--python`: without it Blender ends with 0 even if the script fails, and the error passes for a success.
 
 The same fox with a song: `tools/music.py listen /tmp/fox/song.wav --out /tmp/fox/song`, and then the same commands with `portrait_music.json`.
 
@@ -101,7 +103,7 @@ $T/eyes.py --open ref/face_zoom.png --empty ref/no_iris.png --closed ref/closed.
 - `mouth.py`, if the mouth has to open or smile. `front.py`, `patch.py` and `mask.py` cut the difficult pieces; each explains itself with `--help`.
 - A character already made with `illustration-to-game-character` brings its layers, bones, hair physics and blinks: `"puppet": "puppet.json"`. Then you only add the background and the elements.
 
-Look at every cut-out over grey before going on.
+Look at every cut-out over grey before going on. If the picture has snow, rain or steam painted over the character, draw it clean first, and keep the original pixels wherever there was nothing to remove.
 
 ## 4. Music, if there is any
 
@@ -113,12 +115,24 @@ $T/music.py loop musica/song.mp3 musica/loop.wav --bars 8                       
 
 Do it before animating: a new song may end earlier than asked, and the portrait takes its length from the music. Look at the picture that `listen` writes: the white lines must fall on the strong beats. If not, `--bpm` and `--first-bar` correct it. What each signal is and how much to use: [references/music.md](references/music.md).
 
+### The sound of the place
+
+With or without music, a portrait can sound: rain on the window, the candle, a cat bell, wind. `sound.py` makes it with code, without recordings, and it closes with the loop. Write it in `portrait.json`, and `render.py` does the rest:
+
+```json
+"sound": {"space": "room", "loudness": -24, "sounds": [
+  {"sound": "rain", "on": "window"}, {"sound": "fire", "level": -5, "pan": -0.4},
+  {"sound": "cloth", "level": -9, "at": "breaths"}, {"sound": "bell", "size": 0.3, "level": -12, "at": [7.4]}]}
+```
+
+`$T/sound.py list` says everything there is, and [references/sound.md](references/sound.md) how to write it. Put it in the plan, as one more setting, so that the user approves it too.
+
 ## 5. portrait.json
 
 Copy `examples/starter.py`'s output or `examples/cafe-y-gato/scripts/crear_retrato.py` and replace the numbers. Everything that can be written, with values that worked: [references/portrait.md](references/portrait.md). Read positions with `$T/grid.py ref/original.png borradores/grid.jpg --px`.
 
 ```
-blender -b --factory-startup --python $T/blender/portrait.py -- portrait.json --out renders/name.blend
+blender -b --factory-startup --python-exit-code 1 --python $T/blender/portrait.py -- portrait.json --out renders/name.blend
 ```
 
 Seconds. Every loop closes by itself: periods are written in seconds and adjusted so that a whole number fits.
@@ -126,7 +140,7 @@ Seconds. Every loop closes by itself: periods are written in seconds and adjuste
 ## 6. Look and correct
 
 ```
-blender -b --factory-startup --python $T/blender/portrait.py -- portrait.json --bare borradores/bare.png
+blender -b --factory-startup --python-exit-code 1 --python $T/blender/portrait.py -- portrait.json --bare borradores/bare.png
 python3 $T/render.py renders/name.blend --out borradores/look.jpg --at 0,1.7,2.6,6        breathe out, breathe in, a blink...
 python3 $T/render.py renders/name.blend --out borradores/draft.mp4 --draft
 $T/check.py borradores/draft.mp4 --scene renders/name.json --plan plan.json --bare borradores/bare.png --reference ref/original.png
@@ -144,12 +158,11 @@ $T/check.py borradores/draft.mp4 --scene renders/name.json --plan plan.json --ba
 ## 7. Render and deliver
 
 ```
-python3 $T/comfy.py free
 python3 $T/render.py renders/name.blend --out renders/name.mp4 --height 1920 --gif
 $T/check.py renders/name.mp4 --plan plan.json
 ```
 
-`check.py` reads `name.json` next to the video; for a video with another name, `--scene renders/name.json`. Other shapes and lengths from the same scene: `--frame 1080x1920` (vertical, over a blurred copy, or `--fill crop`), `--repeat 5` (the loop five times), `--webm`, `--from 10 --to 25`. Give the user the video, the `.blend` and what was invented. A loaded ComfyUI model takes the memory that Blender needs: free it first.
+`check.py` reads `name.json` next to the video; for a video with another name, `--scene renders/name.json`. Other shapes and lengths from the same scene: `--frame 1080x1920` (vertical, over a blurred copy, or `--fill crop`), `--repeat 5` (the loop five times), `--webm`, `--from 10 --to 25`. Give the user the video, the `.blend` and what was invented. A loaded ComfyUI model takes the memory that Blender needs: `render.py` asks ComfyUI to let it go when it is idle, looks at every frame and renders the blank ones again. With `--keep DIR`, a render that stops half way goes on where it was.
 
 ## Done when
 
@@ -158,6 +171,7 @@ $T/check.py renders/name.mp4 --plan plan.json
 - [ ] Watched twice in a row, nobody can tell where the loop begins.
 - [ ] Breath and blinks are noticed first; the head does not nod.
 - [ ] With music: sound and picture last the same, and the song begins and ends as it should.
+- [ ] With sound: nothing calls more attention than the picture, and the loop has no click.
 - [ ] The user knows what was invented, and that the music is generated if it is.
 
 Problems and their fixes: [references/troubleshooting.md](references/troubleshooting.md).

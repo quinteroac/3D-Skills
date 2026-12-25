@@ -12,7 +12,7 @@ All of these happened while the method was developed.
 | Requested frames are rounded up | H3 uses 17k + 5 frames | 124 = 5 s, 90, 107, 141... |
 | A side view is not a true profile | Arms are not symmetrical in the video | `views.py --frames front=..,left=..,back=..,right=..` |
 | The scan is a blob or has two fronts | Views with different scale or wrong order | Use the four files written by `views.py`; "left" = nose towards the left edge |
-| Blank or ghostly Blender render, no error | ComfyUI holds the video memory | `python3 tools/comfy.py free`; fewer `JOBS` |
+| Blank or ghostly Blender render, no error, or "came out flat" | ComfyUI holds the video memory | `python3 tools/comfy.py free`; fewer `JOBS`; repeat the same `render.sh`, it keeps the good frames. `--blank-ok` if the frame has to be empty |
 | `No module named numpy` | System Python | Run the tool with `uv run -q --script` |
 | Dark smears around the face texture | Lash or outline pixels stretched outwards | `faceplate.py` skips ink; check that the plate has no hair or shadow on the skin |
 | Tail twists or flips at its highest point | Frames computed from a fixed up vector | `transport()` |

@@ -98,7 +98,28 @@ def free():
     urllib.request.urlopen(r).read()
 
 
+def room(need=3000):
+    """Before a render: megabytes of video memory left. If they are fewer than `need` and ComfyUI is only keeping models, with nothing to do, it lets them go;
+    they load again by themselves the next time. Without this Blender crawls, or writes blank frames."""
+    import subprocess, time
+    def left():
+        try: return min(int(q) for q in subprocess.run(["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"], capture_output=True, text=True).stdout.split())
+        except (OSError, ValueError): return None
+    mb = left()
+    if mb is None or mb >= need: return mb
+    try: q = json.loads(urllib.request.urlopen(BASE + "/queue", timeout=5).read()); busy = q["queue_running"] or q["queue_pending"]
+    except (OSError, ValueError, KeyError): busy = None
+    if busy: print(f"only {mb} MB of video memory are free and ComfyUI is working: the render will be slow, or wait for it"); return mb
+    if busy is not None:
+        free()
+        for _ in range(20):
+            if left() >= need: break
+            time.sleep(.5)
+    now = left(); print(f"video memory: {mb} MB were free, now {now}" + ("" if now >= need else ". Another program is using it: the render can be slow or come out blank; fewer JOBS help")); return now
+
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["free"]: free(); print("VRAM released")
-    else: print("usage: comfy.py free")
+    elif sys.argv[1:] == ["room"]: room()
+    else: print("usage: comfy.py free | room")

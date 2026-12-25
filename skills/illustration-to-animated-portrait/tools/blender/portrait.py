@@ -1,7 +1,7 @@
 """portrait.json + cut-out layers -> the animated portrait as a Blender scene:
 
-  blender -b --factory-startup --python portrait.py -- portrait.json --out renders/name.blend
-  blender -b --factory-startup --python portrait.py -- portrait.json --bare analisis/bare.png        one picture without elements or movement, to compare with the drawing
+  blender -b --factory-startup --python-exit-code 1 --python portrait.py -- portrait.json --out renders/name.blend
+  blender -b --factory-startup --python-exit-code 1 --python portrait.py -- portrait.json --bare analisis/bare.png        one picture without elements or movement, to compare with the drawing
 
 Then render.py turns the .blend into a video. The format of portrait.json is in references/portrait.md, the values that move in motion.py.
 
@@ -29,7 +29,7 @@ if "puppet" in SP:                                                       # a cha
     SP = {"canvas": PU["canvas"], "springs": R.get("springs", []), "blinks": R.get("blinks", []), "variants": R.get("variants", {}), **SP,
           "bones": {**PU["bones"], **SP.get("bones", {})}, "parts": [{**q, **extra.get(q["name"], {})} for q in PU["parts"] if q["name"] not in skip] + SP.get("parts", [])}
 if a.bare:
-    for k in ("elements", "tracks", "blinks", "springs", "shapes", "show", "finish", "gaze", "music", "camera"): SP.pop(k, None)
+    for k in ("elements", "tracks", "blinks", "springs", "shapes", "show", "finish", "gaze", "music", "sound", "camera"): SP.pop(k, None)
     SP["seconds"] = 1
 W, H = SP["canvas"]; CX, CY = W / 2, H / 2; PPM = 1000.0; CAM = SP.get("camera", {}); DIST = CAM.get("distance", 3.0) * H; FPS = SP.get("fps", 30)
 AN = None
@@ -39,6 +39,8 @@ if SP.get("music"):
     AN = {**json.load(open(here(m["analysis"]), encoding="utf-8")), "start": m.get("start", 0)}
 SECONDS = SP.get("seconds") or (AN["seconds"] - AN["start"] if AN else 12); LOOP = SP.get("loop", AN is None)
 M = Motion(SECONDS, FPS, LOOP, AN, SP.get("breath"), SP.get("seed", 1)); N = M.N; FR = np.arange(N + 1) + 1.0
+if any("shape" in q for q in SP.get("blinks", [])):                      # the signal "blink", 0 open to 1 closed, for what must follow the lids
+    i, q = next((i, q) for i, q in enumerate(SP["blinks"]) if "shape" in q); M.signals["blink"] = np.maximum(M.blinks(q, i)[0], np.clip(M.value(SP.get("shapes", {}).get(q["shape"], 0)), 0, 1))
 
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.fps = round(FPS); sc.render.fps_base = round(FPS) / FPS; sc.frame_start, sc.frame_end = 1, N
 sc.view_settings.view_transform = "Standard"; sc.view_settings.look = "None"; sc.render.engine = "BLENDER_EEVEE"; w = bpy.data.worlds.new("World"); sc.world = w; w.color = (0, 0, 0)
@@ -202,6 +204,8 @@ def material(part, png, size, opaque):
     em = k.add("ShaderNodeEmission"); k.L(col, em.inputs[0]); k.put(em.inputs[1], gain); out = k.add("ShaderNodeOutputMaterial")
     if opaque: k.L(em.outputs[0], out.inputs[0]); return m
     if "opacity" in part: al = k.mul(al, k.value("opacity", part["opacity"]))
+    if "reveal" in part:                                                 # the layer is uncovered in the order of a grey map, black first: writing, frost, a light that spreads
+        q = part["reveal"]; s = q.get("soft", .05); t = k.add("ShaderNodeTexImage", image=image(here(q["map"])), extension="EXTEND"); t.image.colorspace_settings.name = "Non-Color"; k.L(uv, t.inputs[0]); al = k.mul(al, k.smooth(k.m("SUBTRACT", k.mul(k.value("reveal", q["value"]), 1 + s), t.outputs[0]), 0.0, s))
     tr = k.add("ShaderNodeBsdfTransparent"); mx = k.add("ShaderNodeMixShader"); k.L(al, mx.inputs[0]); k.L(tr.outputs[0], mx.inputs[1]); k.L(em.outputs[0], mx.inputs[2]); k.L(mx.outputs[0], out.inputs[0]); return m
 
 
@@ -347,6 +351,7 @@ def card(i, e):
     if add: k.L(al, em.inputs[1]); mx = k.add("ShaderNodeAddShader"); k.L(tr.outputs[0], mx.inputs[0]); k.L(em.outputs[0], mx.inputs[1])
     else: mx = k.add("ShaderNodeMixShader"); k.L(al, mx.inputs[0]); k.L(tr.outputs[0], mx.inputs[1]); k.L(em.outputs[0], mx.inputs[2])
     k.L(mx.outputs[0], out.inputs[0]); uv = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], float); P = np.array([[box[0], box[1]], [box[2], box[1]], [box[2], box[3]], [box[0], box[3]]], float)
+    if e.get("angle"): t = np.radians(e["angle"]); o = np.array([x, y], float); P = o + (P - o) @ np.array([[np.cos(t), np.sin(t)], [-np.sin(t), np.cos(t)]])      # clockwise, around the point it leaves from
     src = next(q for q in SP.get("scenery", []) + SP["parts"] if q["name"] == after); z = e.get("z", src.get("z", 0)); sheet(f"{kind} {i}", {"name": f"{kind} {i}", "bones": [e["bone"]] if "bone" in e else None}, RANK[after] + 1 + i * .1, m, P, np.full(4, float(z)), uv, [(0, 3, 2, 1)], None, far)
 
 
@@ -519,5 +524,15 @@ for im in bpy.data.images:
     if im.source == "FILE" and not im.packed_file: im.pack()
 sc.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.out), compress=True); rel = lambda f: os.path.relpath(here(f), os.path.dirname(os.path.abspath(a.out)))
 info = {"name": SP.get("name", "portrait"), "frames": N, "fps": FPS, "seconds": M.T, "loop": LOOP, "size": [W, H], "blinks": [[round(x, 2) for x in t] for _, _, t in eyelids], "breaths": [round(float(x), 2) for x in M.breaths], "music": {"file": rel(SP["music"]["file"]), "start": SP["music"].get("start", 0)} if AN else None, "reference": rel(SP["reference"]) if "reference" in SP else None}
+if SP.get("sound"):                                                      # the score for sound.py: its files seen from the output folder, the length and the loop of the portrait, and the song in it
+    base = ROOT if isinstance(SP["sound"], dict) else os.path.dirname(here(SP["sound"])); Q = SP["sound"] if isinstance(SP["sound"], dict) else json.load(open(here(SP["sound"]), encoding="utf-8"))
+    def seen(o, key=None):
+        if isinstance(o, dict): return {k: seen(v, k) for k, v in o.items()}
+        if key == "at" and o in ("blinks", "breaths"): return sorted({t for ts in info["blinks"] for t in ts}) if o == "blinks" else [t for t in info["breaths"] if t < M.T]
+        if isinstance(o, list): return [seen(v) for v in o]
+        return os.path.relpath(os.path.join(base, o), os.path.dirname(os.path.abspath(a.out))) if key in ("file", "hits", "beat", "signal", "follow", "with") and isinstance(o, str) else o
+    Q = {"unit": "seconds", "fps": FPS, **seen(Q), "seconds": M.T, "loop": LOOP}
+    if AN: Q = {"loudness": -15, "with": {**info["music"], "level": 10}, **Q}      # the song well over the room
+    info["sound"] = {"file": os.path.basename(os.path.splitext(a.out)[0]) + "_sound.wav", "score": os.path.basename(os.path.splitext(a.out)[0]) + "_sound.json"}; json.dump(Q, open(os.path.splitext(a.out)[0] + "_sound.json", "w"), indent=1, ensure_ascii=False)
 json.dump(info, open(os.path.splitext(a.out)[0] + ".json", "w"), indent=1, ensure_ascii=False)
 print(f"PORTRAIT {a.out}  {M.T:.2f} s, {N} frames{', loop' if LOOP else ''}  {len(OBS)} layers and elements, {len(B) - 1} bones, {len(info['breaths']) - 1} breaths, blinks at {info['blinks'][0] if info['blinks'] else 'none'}" + (f"  springs settle to {moved:.3f} degrees" if LINK and LOOP else ""))

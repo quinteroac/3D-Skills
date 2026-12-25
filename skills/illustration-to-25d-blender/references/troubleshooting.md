@@ -24,7 +24,12 @@
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Blank frames, or Blender crashes while rendering | no video memory: ComfyUI keeps its models loaded | `python3 tools/comfy.py free`, wait for the ComfyUI queue to be empty, lower `JOBS` |
+| A render that crawls (80 s a frame instead of 3), "came out flat", or Blender crashes | no video memory: ComfyUI keeps its models loaded, or is working | `render.sh` frees it if ComfyUI is idle. If not, wait for its queue to be empty, lower `JOBS`, and repeat the same command: it goes on where it was |
+| A frame has to be black or white on purpose, and the render stops | `safe.py` takes a flat frame for a failure, unless the shot was fading | `--blank-ok` at the end of the `render.sh` command |
+| Double edge on a table or an eave when the camera comes closer | the closed copy of the background repeats the thing in front | `background(..., behind="capas/detras.png")`, the plate without it |
+| The camera of `signals.py` follows the character | no clean plate to compare with | `"plate"` in `medir.json`, with the same framing as the video |
+| A painted lamp gets grey instead of going off | its box is too small, or `amount` under 1 | a box a little larger than its glow, `power=1.15` |
+| `make` says "no moment to sound at" | the measure has no hits, swings or lights in that stretch | look at the picture that `hear` or `signals.py` wrote; write the frames by hand |
 | The character jumps from one drawing to the next, as if the shot had cuts | too few drawings, or each one only moves as a block | a drawing every 10-14 frames and `flow.py` + `kit25.Motion`. `cuts.py` tells where it still happens |
 | Flash or change of tone at a pose change | the redrawn poses are brighter than the video | `relight.py` for each redrawn pose, `Motion.light` in the scene |
 | Two arms, two mouths or see-through body at a pose change | both drawings half transparent at the same time, or without the same shape | `flow.py`, and `Motion.fade`: the new pose goes to full opacity before the old one fades |
@@ -35,7 +40,7 @@
 | The floor reflects nothing | something opaque right under the floor | `mirror_floor(room, mask, ...)` opens the closed copy of the background. Check it by hiding the object `Reflejo` and comparing |
 | Red windows look orange | extra light clips the red channel | the `glow` of `Mat` adds almost no green. Match the plate with `tint.py` first |
 | Grey, washed colours | AgX or Filmic view transform | `Stage` sets Standard. Do not change it |
-| White lines in the background when the camera moves | depth jumps of the painted geometry | `background(..., closed=1.012)` and a smaller drift |
+| White lines in the background when the camera moves | depth jumps of the painted geometry | `background(..., closed=1.012)`, and `behind=` for a long travel |
 | Limbs go through the body near the end | shoulder at the same depth as the body | keep it behind: `max(depth, body_depth + .45)` |
 
 ## Blender 5.3

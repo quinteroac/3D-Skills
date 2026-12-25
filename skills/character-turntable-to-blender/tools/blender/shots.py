@@ -1,6 +1,6 @@
 """Render a .blend or .glb from several turntable angles, framed like the calibrated views.
 
-  blender -b [scene.blend] --python shots.py -- --out renders/v [--glb ref.glb] [--angles 0,90,180,270]
+  blender -b [scene.blend] --python-exit-code 1 --python shots.py -- --out renders/v [--glb ref.glb] [--angles 0,90,180,270]
           [--frame N] [--size 1024] [--clay] [--center x,y,z --scale S] [--height H]
 
 Angle 0 = front (camera on -Y), 90 = the character's left side, 180 = back, 270 = her right side.

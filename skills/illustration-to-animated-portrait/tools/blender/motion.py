@@ -9,7 +9,7 @@ A value in portrait.json is a number, or a mapping whose entries are added toget
   noise   [[amplitude, seconds, seed], ...]              irregular, about one change every so many seconds: flames, wind
   twitch  [[amplitude, every, length, seed], ...]        now and then, a quick shake: an ear, the tip of a tail
   keys    [[second, value], ...]                         soft steps ("ease": false = straight lines)
-  follow  [[signal, amount, lag], ...]                   breath, and with music: beat, bar, sway, lean, hit, low, mid, high, energy, section, voice
+  follow  [[signal, amount, lag], ...]                   breath, blink, and with music: beat, bar, sway, lean, hit, low, mid, high, energy, section, voice
 """
 import math
 import numpy as np
@@ -94,7 +94,7 @@ class Motion:
         return out or ([self.T * .5] if self.T > 2 * margin else []), r
 
     def signal(self, name, lag=0):
-        if name not in self.signals: raise SystemExit(f"there is no signal '{name}'; the signals are breath, {', '.join(MUSIC)}")
+        if name not in self.signals: raise SystemExit(f"there is no signal '{name}'; the signals are breath, blink (with blinks that have a shape), {', '.join(MUSIC)}")
         v = self.signals[name]
         if not lag: return v
         q = self.t - lag; return np.interp(q % self.T if self.loop else q, self.t, v)

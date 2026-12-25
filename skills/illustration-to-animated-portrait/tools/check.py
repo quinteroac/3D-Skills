@@ -43,11 +43,12 @@ if a.bare:
     X = Image.open(a.bare).convert("RGB"); R = Image.open(a.reference).convert("RGB").resize(X.size, Image.LANCZOS); k = 1000 / max(X.size); X, R = [np.asarray(q.resize([round(s * k) for s in X.size], Image.LANCZOS)).astype(np.float32) for q in (X, R)]; d = np.abs(X - R).mean(-1); c = 25
     G = d[: d.shape[0] // c * c, : d.shape[1] // c * c].reshape(d.shape[0] // c, c, -1, c).mean((1, 3)); y, x = np.unravel_index(G.argmax(), G.shape)
     say(d.mean() < 10, f"at rest it is the drawing: average difference {d.mean():.1f} of 255; the worst place is at {(x + .5) * c / d.shape[1]:.2f},{(y + .5) * c / d.shape[0]:.2f} ({G.max():.0f})" + ("; some layers were drawn differently, look at both pictures" if d.mean() > 4 else ""))
+if S.get("sound"): S["music"] = {"file": S["sound"]["file"], "start": 0}          # the song, if there is one, is already inside
 if S.get("music"):
-    s = next((q for q in st if q["codec_type"] == "audio"), None); say(bool(s), "it has sound" if s else "the scene has music and the video has no sound")
+    s = next((q for q in st if q["codec_type"] == "audio"), None); say(bool(s), "it has sound" if s else "the scene has music or sounds and the video is silent")
     if s:
         from scipy.signal import correlate
         L = lambda f, *q: np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", *q, "-i", f, "-ac", "1", "-ar", "8000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
         song = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(a.scene or a.video)), S["music"]["file"])); x, y = L(a.video), L(song, "-ss", str(S["music"]["start"])); say(abs(len(x) / 8000 - len(F) / fps) < .1, f"sound {len(x) / 8000:.2f} s, picture {len(F) / fps:.2f} s"); m = min(len(x), len(y), 8000 * 30)
-        c = correlate(x[:m], y[:m], method="fft"); off = (c.argmax() - m + 1) / 8; say(abs(off) < 20, f"the sound is {off:+.0f} ms from the song"); say(np.abs(x).max() > .02, "it is not silent")
+        c = correlate(x[:m], y[:m], method="fft"); off = (c.argmax() - m + 1) / 8; say(abs(off) < 20, f"the sound is {off:+.0f} ms from the one of the scene"); say(np.abs(x).max() > .02, "it is not silent")
 print("\nPASS" if not bad else f"\n{bad} problem(s)"); sys.exit(bool(bad))

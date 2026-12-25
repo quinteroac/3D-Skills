@@ -64,7 +64,7 @@ class Mat:
     gain, fade (0..1 opacity), mix (second picture), tint_amount. `glow` adds light where the picture is saturated red, for eyes and neon."""
 
     def __init__(self, name, path, second=None, gain=1.0, glow=0.0, tint=(1, 1, 1), blend=False):
-        m, t, out = _new_mat(name); self.m, self.t = m, t; n = t.nodes; L = t.links.new
+        m, t, out = _new_mat(name); self.m, self.t = m, t; self.name, self.lights, self.behind = name, None, None; n = t.nodes; L = t.links.new
         if blend: m.surface_render_method = "BLENDED"
         self.val = {}
         def value(k, v):
@@ -97,6 +97,23 @@ class Mat:
         al = math_("MULTIPLY", math_("MULTIPLY", al, value("fade", 1.0)), math_("ADD", edge, math_("MULTIPLY", at.outputs["Fac"], math_("SUBTRACT", 1.0, edge)))); self.alpha = al
         tr = n.new("ShaderNodeBsdfTransparent"); mx = n.new("ShaderNodeMixShader"); L(al, mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(e.outputs[0], mx.inputs[2]); L(mx.outputs[0], out.inputs[0]); self.mx = mx
 
+    def light(self, ob=None, radius=.8, box=None, soft=.03, rgb=(0, 0, 0)):
+        """Light that changes on the painting. The picture is multiplied by 1 + rgb inside an area: around an object that moves (ob, radius in metres), or in a
+        box of the picture (u0, v0, u1, v1, with a soft edge). rgb = (0, 0, 0) leaves it as painted, (-1, -1, -1) black, (.6, .3, .1) warmer and brighter.
+        Returns the socket with rgb, which can be keyed; Signals.light does it with what the video shows. Call it as many times as lights there are."""
+        n = self.t.nodes; L = self.t.links.new; m = self.math
+        if ob is not None:
+            c = n.new("ShaderNodeTexCoord"); c.object = ob; w = n.new("ShaderNodeMapping"); q = n.new("ShaderNodeVectorMath"); q.operation = "LENGTH"; L(c.outputs["Object"], w.inputs[0]); L(w.outputs[0], q.inputs[0]); x = m("DIVIDE", q.outputs["Value"], radius); area = m("DIVIDE", 1.0, m("POWER", m("ADD", m("MULTIPLY", x, x), 1.0), 2.0))
+        else:
+            c = n.new("ShaderNodeAttribute"); c.attribute_name = "pic"; q = n.new("ShaderNodeSeparateXYZ"); L(c.outputs["Vector"], q.inputs[0]); area = None
+            for v, a, b in ((q.outputs[0], box[0], box[2]), (q.outputs[1], box[1], box[3])):
+                for e0, e1 in ((a - soft, a + soft), (b + soft, b - soft)): r = n.new("ShaderNodeMapRange"); r.interpolation_type = "SMOOTHSTEP"; L(v, r.inputs[0]); r.inputs[1].default_value, r.inputs[2].default_value = min(e0, e1), max(e0, e1); r.inputs[3].default_value, r.inputs[4].default_value = (0, 1) if e0 < e1 else (1, 0); area = r.outputs[0] if area is None else m("MULTIPLY", area, r.outputs[0])
+        s = n.new("ShaderNodeVectorMath"); s.operation = "SCALE"; s.inputs[0].default_value = rgb; L(area, s.inputs["Scale"])
+        if self.lights is None:                                              # first light: 1 + it, between the picture and the emission
+            self.lights = n.new("ShaderNodeVectorMath"); self.lights.operation = "ADD"; self.lights.inputs[0].default_value = (1, 1, 1); L(s.outputs[0], self.lights.inputs[1]); up = n.new("ShaderNodeVectorMath"); up.operation = "MAXIMUM"; L(self.lights.outputs[0], up.inputs[0]); up.inputs[1].default_value = (0, 0, 0); self.sum = up; mu = n.new("ShaderNodeVectorMath"); mu.operation = "MULTIPLY"; old = self.em.inputs[0].links[0].from_socket; L(old, mu.inputs[0]); L(up.outputs[0], mu.inputs[1]); L(mu.outputs[0], self.em.inputs[0])
+        else: a = n.new("ShaderNodeVectorMath"); a.operation = "ADD"; L(self.lights.outputs[0], a.inputs[0]); L(s.outputs[0], a.inputs[1]); L(a.outputs[0], self.sum.inputs[0]); self.lights = a
+        return s.inputs[0]
+
     def key(self, name, frames):
         """key("fade", {1: 0, 20: 1})"""
         s = self.val[name].outputs[0]
@@ -117,7 +134,7 @@ def inflate(alpha, r):
     return np.clip((h - .45) / .55, 0, 1) * m
 
 
-def layer(name, path, box, depth, mat=None, cells=110, relief=0.0, push=None, head=(.5, .5), coll=None, parent=None, keep=.02, puff=.06):
+def layer(name, path, box, depth, mat=None, cells=110, relief=0.0, push=None, head=(.5, .5), coll=None, parent=None, keep=.02, puff=.06, volume=0.0):
     """Relief mesh of a cut-out picture.
 
     box     = (u0, v0, u1, v1), where the cut-out sits in the reference picture (fractions). A list from key.py's JSON works with `box_of`.
@@ -125,6 +142,7 @@ def layer(name, path, box, depth, mat=None, cells=110, relief=0.0, push=None, he
     relief  = how far the inflated shape comes towards the camera, in metres.
     push    = function(U, V) of picture fractions -> metres AWAY from the camera (skirt behind the head, wing tips...). Vertices slide
               along the camera rays, so the picture does not change at `depth` but real perspective appears when anything moves.
+    volume  = 1 gives a lantern, a bowl, a bottle its real volume: every row of the drawing becomes half a circle as wide as it is. .5 = half as deep.
     head    = picture point used as the origin of the object: scale and rotation happen around it.
     """
     im = image(path); iw, ih = im.size; st = max(1, max(iw, ih) // 700); A = pixels(im, st)[..., 3]; hgt = inflate(A, int(max(A.shape) * puff)) if relief else None
@@ -135,6 +153,9 @@ def layer(name, path, box, depth, mat=None, cells=110, relief=0.0, push=None, he
     s, t = np.meshgrid(np.linspace(0, 1, nx + 1), np.linspace(0, 1, ny + 1)); U, V = u0 + s * (u1 - u0), v0 + t * (v1 - v0)
     D = np.full(U.shape, float(depth))
     if relief: D -= relief * hgt[np.minimum((t * A.shape[0]).astype(int), A.shape[0] - 1), np.minimum((s * A.shape[1]).astype(int), A.shape[1] - 1)]
+    if volume:
+        on = A > .5; rows = np.flatnonzero(on.any(1)); lo, hi = np.full(A.shape[0], .5), np.full(A.shape[0], .5); lo[rows], hi[rows] = on[rows].argmax(1) / A.shape[1], 1 - on[rows][:, ::-1].argmax(1) / A.shape[1]; y = t[:, 0] * A.shape[0]; near = np.clip(y.astype(int), rows[0], rows[-1]); wide = 5
+        lo, hi = (np.array([np.median(q[max(rows[0], i - wide):min(rows[-1], i + wide) + 1]) for i in near]) for q in (lo, hi)); c, h = (lo + hi) / 2, np.maximum((hi - lo) / 2, 1e-3); D -= volume * np.sqrt(np.clip(1 - ((s - c[:, None]) / h[:, None]) ** 2, 0, 1)) * h[:, None] * (u1 - u0) * depth / S.f
     if push is not None: D += push(U, V)
     o = S.place(*head, depth); P = np.stack([(U - .5) * D / S.f, D, -(V - .5) * S.asp * D / S.f], -1) - np.array(o)
     used = np.zeros((ny + 1, nx + 1), bool); used[:-1, :-1] |= cell; used[1:, :-1] |= cell; used[:-1, 1:] |= cell; used[1:, 1:] |= cell
@@ -275,6 +296,66 @@ class Motion:
         for path in ("hide_render", "hide_viewport"): key(ob, path, {f: v for f, v in ((1, on > 1), (on, False), (off, True)) if f < 10 ** 6})
 
 
+# ---------------------------------------------------------------- what the video does around the character (signals.py)
+class Signals:
+    """Measures of signals.py, to move and light the scene like the H3 video.
+
+        sg = Signals("analisis/senales.json")
+        sg.swing(hook, "farol")                     an empty at the hook turns like the thing in the video; .angles("farol") gives the degrees
+        sg.light(mbg, "neon", box=(...))            the painting brightens and darkens there, in the measured colour
+        sg.light(lamp, "farol")                     a set25.Lamp, or any material with a "gain"
+        sg.camera()                                 the camera of the shot, on S.rig"""
+
+    def __init__(self, path, first=1): self.d = json.load(open(path)); self.first = first; self.n = self.d["frames"]
+
+    def get(self, kind, name):
+        if name not in self.d.get(kind, {}): raise SystemExit(f"nothing called '{name}' was measured as {kind}; there is {', '.join(self.d.get(kind, {})) or 'nothing'}")
+        return self.d[kind][name]
+
+    def angles(self, name, amount=1.0, center=None):
+        """degrees per frame; center = the angle around which it swings, to straighten a drawing that the video tilts"""
+        q = self.get("swing", name); a = np.array(q["angle"]); return a * amount if center is None else (a - q["center"]) * amount + center
+
+    def swing(self, ob, name, amount=1.0, center=None, axis=1):
+        for i, a in enumerate(self.angles(name, amount, center)): ob.rotation_euler[axis] = -math.radians(a); ob.keyframe_insert("rotation_euler", index=axis, frame=self.first + i)
+
+    def light(self, what, name, amount=1.0, box=None, soft=None, ob=None, radius=.8, power=1.0):
+        """what = a Mat of a picture where that light is painted (with box, the area measured if it is left out, or ob and radius), a set25.Lamp or a material with "gain".
+        amount = how much of the change is applied; power > 1 exaggerates it, for a neon whose strokes change more than the average of its box."""
+        q = self.get("light", name); rgb = np.maximum(np.array(q["rgb"]), 0) ** power; g = np.maximum(np.array(q["gain"]), 0) ** power
+        if isinstance(what, Mat):
+            if what.behind: self.light(what.behind, name, amount, box, soft, ob, radius, power)      # and on the copy that closes the gaps
+            b = box or q["box"]; s = what.light(ob=ob, radius=radius, box=None if ob is not None else b, soft=soft if soft is not None else .2 * min(b[2] - b[0], b[3] - b[1]))
+            for i, c in enumerate(rgb): s.default_value = tuple(amount * (c - 1)); s.keyframe_insert("default_value", frame=self.first + i)
+            return s
+        v = {self.first + i: float(1 + amount * (x - 1)) for i, x in enumerate(g)}
+        if hasattr(what, "ob"): what.key(v)
+        else: base = what.val["gain"].outputs[0].default_value; what.key("gain", {f: base * x for f, x in v.items()})
+
+    def air(self, looks, name, what="density"):
+        """the materials of set25.steam get thicker and thinner as in the video"""
+        q = np.array(self.get("flow", name)["amount"]); q = np.clip(q / max(np.percentile(q, 85), 1e-6), 0, 1.3)
+        for m in looks if isinstance(looks, (list, tuple)) else [looks]: b = m.val[what].outputs[0].default_value; m.key(what, {self.first + i: float(b * q[i]) for i in range(0, self.n, 3)})
+
+    def rise(self, name, depth):
+        """metres per second at which steam climbs, at that distance"""
+        return abs(self.get("flow", name)["v"]) * S.asp * depth / S.f
+
+    def camera(self, focus=None, lens=False, amount=1.0):
+        """H3 often fakes a push-in: the picture grows like with a zoom, and near and far grow alike. Here the camera really travels: what is at `focus` metres
+        (by default the usual depth of the plate) keeps the size of the video, and the rest gets true perspective. lens=True copies the zoom as it is;
+        only for shots without a character, because kit25 places the character with a fixed lens."""
+        q = self.d.get("camera")
+        if not q: raise SystemExit('the camera was not measured: add "camera": {"glb": "capas/fondo.glb"} to the list of signals.py')
+        z = 1 + amount * (np.array(q["zoom"]) - 1); loc, rot = amount * np.array(q["loc"]), amount * np.radians(q["rot"]); d = focus or q["depth"]; c = S.cam.data; rig = S.rig; rig.rotation_mode = "QUATERNION"; base = c.lens; was = None
+        for i in range(self.n):
+            v = Vector(rot[i]); r = Matrix.Rotation(v.length, 3, v.normalized()) if v.length > 1e-9 else Matrix.Identity(3); p = Vector(loc[i]) + (Vector() if lens else r @ Vector((0, d * (1 - 1 / z[i]), 0))); e = r.to_quaternion()
+            if was and was.dot(e) < 0: e.negate()
+            rig.location, rig.rotation_quaternion, was = p, e, e; rig.keyframe_insert("location", frame=self.first + i); rig.keyframe_insert("rotation_quaternion", frame=self.first + i)
+            if lens: c.lens = base * z[i]; c.keyframe_insert("lens", frame=self.first + i)
+        return z
+
+
 # ---------------------------------------------------------------- wind: travelling wave, stronger towards the loose end
 def wind(ob, weight, phase, amp=(.02, 0, .01), freq=.8, waves=1.5, stream=(0, 0, 0), name="Viento", seed=0.0):
     """Geometry nodes modifier. weight 0 (attached) .. 1 (loose tip), phase 0..1 along the strand, both one value per vertex.
@@ -387,9 +468,40 @@ def fold_key(ob, name, points, amount=.55):
     sk = ob.shape_key_add(name=name); sk.data.foreach_set("co", (np.stack([(q[:, 0] - .5) * D / S.f, D, -(q[:, 1] - .5) * S.asp * D / S.f], -1) - o).astype(np.float32).ravel()); return sk
 
 # ---------------------------------------------------------------- background, floor mirror
-def background(glb, plate, coll=None, glow=.35, closed=1.012):
+def _pic(me, uv): a = me.attributes.get("pic") or me.attributes.new("pic", "FLOAT2", "POINT"); a.data.foreach_set("vector", np.asarray(uv, np.float32).ravel())
+
+
+def _rims(ob, uv, P, mat, coll):
+    """The mesh is cut along every depth jump, and the cut takes the outline of what is in front: the rim of a bowl would look dotted. These small faces give it back, at the depth of the nearest side."""
+    q = np.array([v for f in ob.data.polygons for v in f.vertices[:3]]).reshape(-1, 3); t = uv[q]; e = np.linalg.norm((t[:, 1] - t[:, 0]) * (1, S.asp), axis=1); n = int(np.clip(.8 / np.median(e), 200, 900)); h = round(n * S.asp); full = np.zeros((h, n), bool)
+    for a in np.linspace(0, 1, 5):
+        for b in np.linspace(0, 1 - a, 5): c = t[:, 0] * a + t[:, 1] * b + t[:, 2] * (1 - a - b); full[np.clip((c[:, 1] * h).astype(int), 0, h - 1), np.clip((c[:, 0] * n).astype(int), 0, n - 1)] = True
+    D = np.full((h, n), np.inf); np.minimum.at(D, (np.clip((uv[:, 1] * h).astype(int), 0, h - 1), np.clip((uv[:, 0] * n).astype(int), 0, n - 1)), P[:, 1])
+    for _ in range(2): E = np.pad(D, 1, constant_values=np.inf); D = np.min([E[1 + j:h + 1 + j, 1 + i:n + 1 + i] for i in (-1, 0, 1) for j in (-1, 0, 1)], 0)
+    y, x = np.nonzero((box_blur((~full).astype(np.float32), 1) > .01) & np.isfinite(D)); d = D[y, x] * 1.0005; g = .06
+    V = np.stack([np.stack([(x + i) / n, (y + j) / h], 1) for i, j in ((-g, 1 + g), (1 + g, 1 + g), (1 + g, -g), (-g, -g))], 1); d = d[:, None].repeat(4, 1); Q = np.stack([(V[..., 0] - .5) * d / S.f, d, -(V[..., 1] - .5) * S.asp * d / S.f], -1).reshape(-1, 3)
+    me = bpy.data.meshes.new("FondoBordes"); me.from_pydata(Q.tolist(), [], np.arange(len(Q)).reshape(-1, 4).tolist()); l = me.uv_layers.new(name="uv"); l.data.foreach_set("uv", (V.reshape(-1, 2) * (1, -1) + (0, 1)).astype(np.float32).ravel())
+    me.materials.append(mat.m); _pic(me, V.reshape(-1, 2)); o = bpy.data.objects.new("FondoBordes", me); (coll or S.sc.collection).objects.link(o); return o
+
+
+def _behind(uv, P, plate, behind, reach=.03, n=420):
+    """The picture for the closed copy: at the far side of a cut there can be the background, and then `behind` is right; or another of the things in front (the table under a bowl), and then the plate is."""
+    A, B = pixels(image(plate)), pixels(image(behind)); H, W = A.shape[:2]
+    if abs(B.shape[0] / B.shape[1] / (H / W) - 1) > .02: raise SystemExit(f"{behind} is {B.shape[1]}x{B.shape[0]} and the plate {W}x{H}: they need the same framing")
+    B = B[np.linspace(0, B.shape[0] - 1, H).round().astype(int)][:, np.linspace(0, B.shape[1] - 1, W).round().astype(int)]; h = round(n * S.asp); iy, ix = np.linspace(0, H - 1, h).astype(int), np.linspace(0, W - 1, n).astype(int)
+    most = lambda m, r, q: box_blur(m.astype(np.float32), r) > q; new = most(most(box_blur(np.abs(A - B)[..., :3].max(-1), max(1, W // 400))[iy][:, ix] > .05, 4, .5), 4, .98)      # what was taken away, without its edge
+    D = np.zeros((h, n)); np.maximum.at(D, (np.clip((uv[:, 1] * h).astype(int), 0, h - 1), np.clip((uv[:, 0] * n).astype(int), 0, n - 1)), P[:, 1])
+    if not (new & (D > 0)).any(): raise SystemExit(f"{behind} is the same picture as the plate: nothing was taken away in it")
+    limit = np.percentile(D[new & (D > 0)], 97) * 1.04                   # as far as the things in front go
+    for _ in range(round(reach * n)): E = np.pad(D, 1, mode="edge"); D = np.max([E[1 + j:h + 1 + j, 1 + i:n + 1 + i] for i, j in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1))], 0)      # how far is the furthest thing around
+    k = box_blur((D < limit).astype(np.float32), 1)[np.linspace(0, h - 1, H).round().astype(int)][:, np.linspace(0, n - 1, W).round().astype(int)][..., None]; C = A * k + B * (1 - k); C[..., 3] = 1
+    path = os.path.join(bpy.app.tempdir, os.path.splitext(os.path.basename(behind))[0] + "_cierre.png"); im = bpy.data.images.new("cierre", W, H, alpha=False); im.pixels.foreach_set(C[::-1].astype(np.float32).ravel()); im.filepath_raw = path; im.file_format = "PNG"; im.save(); bpy.data.images.remove(im); return path
+
+
+def background(glb, plate, coll=None, glow=.35, closed=1.012, behind=None):
     """Geometry from geometry.py with the plate projected from the camera. Returns (object, material). A second copy slightly further away,
-    with its depth jumps bridged, closes the gaps that open behind the edges when the camera moves."""
+    with its depth jumps bridged, closes the gaps that open behind the edges when the camera moves. behind = the same plate without the things in front
+    (a table, a post): that copy shows it, instead of repeating their edge. Worth drawing it when the camera travels more than a tenth of the distance to them."""
     before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.abspath(glb)); new = [o for o in bpy.data.objects if o not in before]
     ob = next(o for o in new if o.type == "MESH"); M = ob.matrix_world.copy(); ob.parent = None; ob.data.transform(M); ob.matrix_world = Matrix(); ob.name = "Fondo"
     for o in new:
@@ -397,14 +509,17 @@ def background(glb, plate, coll=None, glow=.35, closed=1.012):
     for c in list(ob.users_collection): c.objects.unlink(ob)
     (coll or S.sc.collection).objects.link(ob); P = co(ob); UV = picture_uv(P); vi = np.empty(len(ob.data.loops), int); ob.data.loops.foreach_get("vertex_index", vi)
     ob.data.uv_layers[0].data.foreach_set("uv", np.stack([UV[:, 0], 1 - UV[:, 1]], 1)[vi].astype(np.float32).ravel())
-    m = Mat("Fondo", plate, glow=glow); opaque(m); ob.data.materials.clear(); ob.data.materials.append(m.m)
+    m = Mat("Fondo", plate, glow=glow); opaque(m); ob.data.materials.clear(); ob.data.materials.append(m.m); _pic(ob.data, UV)
     if closed:                                                           # low resolution depth map without holes: the furthest point of every cell
         nx, ny = 96, round(96 * S.asp); ix, iy = np.clip((UV[:, 0] * nx).astype(int), 0, nx - 1), np.clip((UV[:, 1] * ny).astype(int), 0, ny - 1); D = np.zeros((ny, nx)); np.maximum.at(D, (iy, ix), P[:, 1])
         for _ in range(4): D = np.where(D > 0, D, np.max([np.roll(D, s, a) for s, a in ((1, 0), (-1, 0), (1, 1), (-1, 1))], 0))
-        D = D * closed; m_ = .06; us, vs = np.linspace(-m_, 1 + m_, nx), np.linspace(-m_, 1 + m_, ny); U, V = np.meshgrid(us, vs)
+        E = np.pad(D, 1, mode="edge"); D = np.max([E[1 + j:ny + 1 + j, 1 + i:nx + 1 + i] for i in (-1, 0, 1) for j in (-1, 0, 1)], 0)      # the furthest around: never in front of the plate, not even on steep surfaces
+        m_ = .06; us, vs = np.linspace(-m_, 1 + m_, nx), np.linspace(-m_, 1 + m_, ny); U, V = np.meshgrid(us, vs); D = D[np.clip((vs * ny).astype(int), 0, ny - 1)][:, np.clip((us * nx).astype(int), 0, nx - 1)] * closed
         Q = np.stack([(U - .5) * D / S.f, D, -(V - .5) * S.asp * D / S.f], -1).reshape(-1, 3); i = np.arange(nx * ny).reshape(ny, nx); F = np.stack([i[1:, :-1], i[1:, 1:], i[:-1, 1:], i[:-1, :-1]], -1).reshape(-1, 4)
         me = bpy.data.meshes.new("FondoCierre"); me.from_pydata(Q.tolist(), [], F.tolist()); uv = me.uv_layers.new(name="uv"); vi = np.empty(len(me.loops), int); me.loops.foreach_get("vertex_index", vi)
         uv.data.foreach_set("uv", np.stack([U.ravel(), 1 - V.ravel()], 1)[vi].astype(np.float32).ravel()); c = bpy.data.objects.new("FondoCierre", me); (coll or S.sc.collection).objects.link(c); me.materials.append(m.m)
+        if behind: m.behind = Mat("FondoDetras", _behind(UV, P, plate, behind), glow=glow); opaque(m.behind); me.materials[0] = m.behind.m; _rims(ob, UV, P, m, coll)
+        _pic(me, np.stack([U.ravel(), V.ravel()], 1))
     return ob, m
 
 
@@ -478,7 +593,9 @@ def follow(ob, u, v, size, real, first=1, smooth=0):
 
 
 # ---------------------------------------------------------------- finish: glow, vignette, lens
-def finish(glow=.35, threshold=.75, vignette=.45, dispersion=.008, grain=0.0, samples=32, motion_blur=.35, dof=None):
+def finish(glow=.35, threshold=.75, vignette=.45, dispersion=.008, grain=0.0, samples=32, motion_blur=.35, dof=None, halation=0.0):
+    """glow = light that spills from what is bright; halation = the thin red edge that film gives to strong lights (.1 to .3); grain = film grain that changes in
+    every frame (.03 is seen without disturbing); vignette, dispersion = lens; dof = aperture, with S.cam.data.dof.focus_distance keyed by the scene."""
     sc = S.sc; e = sc.eevee; e.taa_render_samples = samples; e.use_raytracing = False; sc.render.use_motion_blur = motion_blur > 0; sc.render.motion_blur_shutter = max(motion_blur, .01)
     g = bpy.data.node_groups.new("Acabado", "CompositorNodeTree"); sc.compositing_node_group = g; sc.render.use_compositing = True; g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
     n = g.nodes; L = g.links.new; x = n.new("CompositorNodeRLayers").outputs["Image"]; out = n.new("NodeGroupOutput")
@@ -486,11 +603,15 @@ def finish(glow=.35, threshold=.75, vignette=.45, dispersion=.008, grain=0.0, sa
         for k, v in kw.items(): node.inputs[k].default_value = v
         return node
     if glow: b = put(n.new("CompositorNodeGlare"), Type="Bloom", Quality="High", Threshold=threshold, Strength=glow, Size=.6); b.name = "Resplandor"; L(x, b.inputs["Image"]); x = b.outputs["Image"]
+    if halation: b = put(n.new("CompositorNodeGlare"), Type="Bloom", Quality="High", Threshold=max(threshold, .8), Strength=halation, Size=.22, Tint=(1.0, .22, .06, 1.0), Saturation=1.0); b.name = "Halacion"; L(x, b.inputs["Image"]); x = b.outputs["Image"]
     if dispersion: b = put(n.new("CompositorNodeLensdist"), Dispersion=dispersion, Fit=True); b.name = "Lente"; L(x, b.inputs["Image"]); x = b.outputs["Image"]
     if vignette:
         k = put(n.new("CompositorNodeEllipseMask"), Size=(1.0, 1.0)); bl = put(n.new("CompositorNodeBlur"), Size=(sc.render.resolution_x * .32,) * 2); L(k.outputs[0], bl.inputs["Image"])
         mr = n.new("ShaderNodeMapRange"); L(bl.outputs[0], mr.inputs[0]); mr.inputs[3].default_value = 1 - vignette; mr.inputs[4].default_value = 1.0
         mu = n.new("ShaderNodeMix"); mu.data_type = "RGBA"; mu.blend_type = "MULTIPLY"; mu.inputs[0].default_value = 1; L(x, mu.inputs[6]); L(mr.outputs[0], mu.inputs[7]); x = mu.outputs[2]
+    if grain:
+        p = n.new("CompositorNodeImageCoordinates"); L(x, p.inputs[0]); w = n.new("ShaderNodeTexWhiteNoise"); w.noise_dimensions = "4D"; L(p.outputs["Pixel"], w.inputs["Vector"]); L(n.new("CompositorNodeSceneTime").outputs["Frame"], w.inputs["W"]); b = put(n.new("CompositorNodeBlur"), Size=(1.0, 1.0)); L(w.outputs[0], b.inputs["Image"])      # grains are a little larger than a pixel
+        mr = n.new("ShaderNodeMapRange"); mr.clamp = False; L(b.outputs[0], mr.inputs[0]); mr.inputs[3].default_value = 1 - 4 * grain; mr.inputs[4].default_value = 1 + 4 * grain; mu = n.new("ShaderNodeMix"); mu.data_type = "RGBA"; mu.blend_type = "MULTIPLY"; mu.clamp_result = False; mu.inputs[0].default_value = 1; mu.name = "Grano"; L(x, mu.inputs[6]); L(mr.outputs[0], mu.inputs[7]); x = mu.outputs[2]
     L(x, out.inputs[0])
     if dof: c = S.cam.data.dof; c.use_dof = True; c.aperture_fstop = dof
 

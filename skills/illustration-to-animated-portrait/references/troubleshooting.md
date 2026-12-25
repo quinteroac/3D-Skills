@@ -11,7 +11,14 @@
 | `check.py`: a row of the plan does not move | the box is elsewhere, or the movement is too small to be seen | open the video there; correct the box or the amount |
 | `there is no signal`, `unknown word in a value` | a name that does not exist | the message lists those that do |
 | The video crackles in the loud parts | the song has peaks at 0 dB or above, and the video compression pushes them further | `render.py` turns it down when it finds them; if it still crackles, the song itself is like that |
-| Blank frames, or Blender stops halfway | the video memory is taken by a model loaded in ComfyUI | `python3 tools/comfy.py free`, and `--jobs 1` if it goes on |
+| "came out flat", or Blender stops halfway | the video memory is taken: ComfyUI is working, or another program | wait for ComfyUI to finish (idle, `render.py` frees it), and `--jobs 1` if it goes on |
+| `check.py`: sudden changes; the background turns grey for some frames | the same: with little video memory Blender leaves out a texture and says nothing | free the memory and render again. `render.py` warns when there is little left |
+| The model does not remove the loose pieces (locks, a braid, the end of a scarf), or it returns the figure with a dotted pattern | too many things at once over green | use its picture only for the shape: take the transparency from it and the colours from the drawing, and cut each piece with a polygon read on `grid.py`. What hides behind a piece that moves a few pixels is enough with the nearest colour |
+| The fine bright hairs at the edge disappear | the cut-out loses lines of one or two pixels | add them again: what is thin and lighter than its surroundings in the drawing, only in those strips |
+| A lock comes off the collar it goes behind | it hangs from one end only | give it three bones, the two at the ends still, and move only the middle one |
+| The colour of the hair changes when the snow is removed | the prompt named a colour ("orange") | name no colour, or the exact one; and take from the new picture only the places where there was snow |
+| White rim around the eye, or a piece of brow in the lid | the eyeball is almost as dark as the skin, or there is hair in front | `eyes.py --opening` and `--iris` with the outlines drawn by hand, `--each` if the head is in perspective |
+| Thick lashes become a blot when they close | they are bent too much | `opacity` with the signal `blink`: see portrait.md |
 | The background shows its end | the camera slides more than the margin | less `x`, or a background larger than the canvas |
 | A hand slides over what it touches | one breathes and the other does not | give the hand the opposite movement, or hang both from the same bone |
 | The white lines of `song.png` are not on the strong beat | the guess was wrong | `--first-bar`, `--bpm` |

@@ -6,7 +6,7 @@
 """A small fox drawn with code, with every kind of part a puppet has: no AI model needed. Use it to check the computer and as a template.
 
   uv run -q --script examples/starter.py /tmp/fox
-  blender -b --python tools/blender/puppet.py -- /tmp/fox/puppet.json --out /tmp/fox/export/fox --blend /tmp/fox/export/fox.blend
+  blender -b --python-exit-code 1 --python tools/blender/puppet.py -- /tmp/fox/puppet.json --out /tmp/fox/export/fox --blend /tmp/fox/export/fox.blend
   tools/check.py /tmp/fox/export/fox
   python3 tools/web/page.py /tmp/fox/scene.json --puppet /tmp/fox/export/fox --out /tmp/fox/export/fox.html"""
 import json, os, sys

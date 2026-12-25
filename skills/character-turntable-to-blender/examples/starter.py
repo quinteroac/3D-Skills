@@ -1,6 +1,6 @@
 """Smallest complete character: body, dress, hair, rig, cloth physics, test animation, bake.   Copy it and grow it.
 
-  blender -b --python starter.py -- out.blend
+  blender -b --python-exit-code 1 --python starter.py -- out.blend
 
 Every number that describes the figure is in the tables of part 1. Replace them with your own measurements (slices.py for
 depth and widths, pixels of the front picture through px()/pz() for everything visible from the front).

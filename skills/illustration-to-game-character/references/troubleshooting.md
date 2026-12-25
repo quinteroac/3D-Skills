@@ -16,6 +16,7 @@
 |---|---|---|
 | A loose strand floats over the clothes | a leftover joined to the hair by almost transparent pixels | `mask.py layer.png layer.png --drop "..."` |
 | White rim under the closed eye | the lid does not cover the whole hole | already solved in `eyes.py`: the lid covers it all |
+| White rim around the open eye, or a piece of brow in the lid | the eyeball is almost as dark as the skin, or there is hair in front | `eyes.py --opening` and `--iris` with the outlines drawn by hand, `--each` if the head is in perspective |
 | Half of the closed lash is missing | the closed picture has a thick or sloping line | check the picture of `eyes.py --sheet`; ask for one single continuous line |
 | A ghost of the eyebrow behind the moving one | `--plain` still has brows | `plain` has neither mouth nor brows |
 | The patch shows its edge | the variant is not the same drawing around the change | `patch.py` aligns and tints it; if the shift it prints is over 2 px, make the picture again |

@@ -1,8 +1,8 @@
-"""Demonia alada: vuelo hacia la cámara en 2.5D.   blender -b --python scripts/escena.py   -> demonia.blend
+"""Demonia alada: vuelo hacia la cámara en 2.5D.   blender -b --python-exit-code 1 --python scripts/escena.py   -> demonia.blend
 
 Todo lo que es de este personaje está aquí, en tablas: capas, aleteo, tiempos y plumas. Los cuadros de las tablas son los del video de
 referencia (0..123); en Blender son uno más. El recorrido de la cabeza sale de analisis/ojos.json (medir_ojos.py) y el movimiento de cada
-punto del cuerpo, de analisis/movimiento.npz (flow.py con scripts/poses.json).
+punto del cuerpo, de analisis/movimiento.npz (flow.py con scripts/poses.json). El sonido, hecho por código, de scripts/sonido.json (sound.py make).
 """
 import json, math, os, sys
 import numpy as np

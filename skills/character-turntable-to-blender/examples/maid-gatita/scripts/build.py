@@ -1,4 +1,4 @@
-"""Maid gatita: modelo limpio, rig y físicas.  blender -b --python scripts/build.py -- [--mesh]   -> maid.blend
+"""Maid gatita: modelo limpio, rig y físicas.  blender -b --python-exit-code 1 --python scripts/build.py -- [--mesh]   -> maid.blend
 
 Medidas en metros. px(x), pz(y) convierten píxeles de ref/front.png (1536x2688) a X/Z del modelo.
 """

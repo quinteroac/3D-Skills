@@ -1,4 +1,4 @@
-"""puppet.json + cut-out layers -> rigged, animated character:  blender -b --python puppet.py -- puppet.json --out export/name [--blend name.blend] [--tex 2048] [--images webp|png]
+"""puppet.json + cut-out layers -> rigged, animated character:  blender -b --python-exit-code 1 --python puppet.py -- puppet.json --out export/name [--blend name.blend] [--tex 2048] [--images webp|png]
 
 Writes <out>.glb (meshes, bones, blend shapes, clips), <out>.json (what the game code needs: draw order, parameters, clips) and the
 .blend, which stays editable. The format of puppet.json is described in references/puppet.md.

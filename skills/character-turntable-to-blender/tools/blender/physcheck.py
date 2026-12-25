@@ -1,4 +1,4 @@
-"""Is the physics really moving, and is it stable?  blender -b scene.blend --python physcheck.py -- [--rebake "expr"]
+"""Is the physics really moving, and is it stable?  blender -b scene.blend --python-exit-code 1 --python physcheck.py -- [--rebake "expr"]
 
 For every cloth object: distance between the simulated mesh and the same mesh with the cloth switched off (what the rig
 alone would do), per frame group, in cm; the largest jump between two consecutive frames (instability); and the edge

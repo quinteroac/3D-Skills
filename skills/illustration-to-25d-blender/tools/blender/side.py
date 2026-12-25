@@ -1,5 +1,5 @@
 """The scene seen from the side, to show (and check) that the layers really are at different depths:
-blender -b scene.blend --python side.py -- --out side.png --frame 48 [--angle 38] [--back 2.5] [--up .5] [--res 1600x1200]
+blender -b scene.blend --python-exit-code 1 --python side.py -- --out side.png --frame 48 [--angle 38] [--back 2.5] [--up .5] [--res 1600x1200]
 Turns around the point in focus, --angle degrees to the side, --back metres further away."""
 import argparse, math, sys
 import bpy

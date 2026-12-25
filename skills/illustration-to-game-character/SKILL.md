@@ -30,10 +30,12 @@ Try everything after the drawing stage with a fox drawn by code, without any AI 
 
 ```
 uv run -q --script examples/starter.py /tmp/fox
-blender -b --python tools/blender/puppet.py -- /tmp/fox/puppet.json --out /tmp/fox/export/fox --blend /tmp/fox/export/fox.blend
+blender -b --python-exit-code 1 --python tools/blender/puppet.py -- /tmp/fox/puppet.json --out /tmp/fox/export/fox --blend /tmp/fox/export/fox.blend
 tools/check.py /tmp/fox/export/fox
 python3 tools/web/page.py /tmp/fox/scene.json --puppet /tmp/fox/export/fox --out /tmp/fox/export/fox.html
 ```
+
+`--python-exit-code 1` goes in every Blender command, before `--python`: without it Blender ends with 0 even if the script fails, and the error passes for a success.
 
 If MiniMax H3 is not available, any picture editor that keeps the position of what it does not change can take its place, and so can a person with a drawing program: from stage 3 on you only need PNG files.
 
@@ -103,7 +105,7 @@ $T/mouth.py ref/face_zoom.png capas/mouth.png --box .46,.70,.60,.76 --place <box
 $T/patch.py ref/plain.png ref/face_zoom.png capas/brow_l.png --box .10,.36,.42,.45 --biggest --place <box> --canvas 1792x2688
 ```
 
-- **Eyes** need four edits of the enlarged face: as drawn, without irises, closed, and `plain` (without mouth and brows). `eyes.py` turns them into eyeball, complete iris, lid and lash for each eye, and writes the curves of the blend shape `blink`.
+- **Eyes** need four edits of the enlarged face: as drawn, without irises, closed, and `plain` (without mouth and brows). `eyes.py` turns them into eyeball, complete iris, lid and lash for each eye, and writes the curves of the blend shape `blink`. It may also write `front_<name>`, the strands of hair that cross an eye: look at it, and if it is hair put it in `layers` after the lids and lashes, with the bone of the head and without `blink`. A speck of skin is a false alarm: leave it out.
 - **The mouth** is one layer that changes shape, not one drawing per vowel. `mouth.py` measures the closed mouth of the drawing and builds a mesh with the blend shapes `mouth_open`, `mouth_smile`, `mouth_sad`, `mouth_wide` and `mouth_round`, which add up. At rest it is the line of the drawing. Do not ask the image model for a mouth per vowel: each one comes back with its own lips, teeth and shine, and jumping between them looks like another person's mouth.
 - **Brows and laughing eyes** are patches: only what changes between two versions of the face. Give the lids and lashes of the open eye the bone of the open eyes, so that they leave with it.
 - Front hair is easier to compute than to draw: `front.py` keeps the pixels of the whole drawing that are hair and not clothes.
@@ -121,7 +123,7 @@ Bones, layers from back to front, clips and runtime parameters, in pixels of the
 - The hair swings by springs at run time. The waves in the loop are only the wind.
 
 ```
-blender -b --python $T/blender/puppet.py -- puppet.json --out export/name --blend export/name.blend
+blender -b --python-exit-code 1 --python $T/blender/puppet.py -- puppet.json --out export/name --blend export/name.blend
 $T/check.py export/name
 ```
 

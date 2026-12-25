@@ -29,7 +29,7 @@ A song that ends needs an ending: closed eyes, a slower breath, light that goes 
 
 - Look at the picture that `listen` writes. The estimate of beats per minute can be half or double; that hardly matters for `beat` but it does for `sway` and `lean`. Correct it with `--bpm`. If the white lines are not on the strong beat, `--first-bar 1.34`.
 - A fragment: `"start": 42.5` in `music` and `"seconds": 20`. Begin on a bar: take the number from `bars` in the JSON.
-- The song goes into the video as it is. `render.py` only turns it down when its peaks would crackle, and says so.
+- The song goes into the video as it is. `render.py` only turns it down when its peaks would crackle, and says so. With `sound` in `portrait.json`, song and place are mixed together to -15 LUFS, the level of most platforms; `"loudness"` changes it.
 
 ## A new song
 
@@ -38,6 +38,7 @@ A song that ends needs an ending: closed eyes, a slower breath, light that goes 
 - The caption says how it sounds: genre, mood, tempo, key, instruments, how it begins and how it ends. "Ends softly" matters: without it the piece may stop short.
 - Without lyrics it is instrumental. With them, tags `[Verse]`, `[Chorus]` on their own lines.
 - `--seconds` is a ceiling. The real length is printed and kept in `name_ace.json`, with the plan and the score: `--plan` and `--abc` play them again after editing them by hand.
+- **When the structure matters, write the score.** The model rewrites the caption and can forget the sleigh bells or the ending. Take `plan` and `abc` from a `name_ace.json`, edit them and give them back with `--plan` and `--abc`: two bars of introduction, six with drums, a last chord of two bars, and four takes out of four came out with that shape and faded by themselves at the end. At 76 beats per minute ten bars are 31.6 s: cut to 30 with a short fade.
 - `--count 3` and let the user choose by ear.
 - The tempo asked for is what the model tries; what the portrait follows is what `listen` measures in the result.
 - Licence: ACE Music v1 Flash Community License. Commercial use is allowed; above USD 500,000 a year the licensor must be told, and offering music generation to others as a service needs another licence. A tool that uses it must show the link to ACE Music; the videos need none. Read the [text](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE) before selling anything.

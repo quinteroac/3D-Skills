@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real 3D geometry of a painted background with MoGe-2 (ComfyUI):  geometry.py plate.png --out capas/fondo [--decimation 2] [--edge .04]
+"""Real 3D geometry of a painted background with MoGe-2 (ComfyUI):  geometry.py plate.png --out capas/fondo [--decimation 2] [--edge .04, 0 = no holes]
 
 Writes <out>.glb (textured mesh seen from the camera at the origin, holes at depth jumps), <out>_depth.png, <out>_normal.png and
 <out>_cam.json with the field of view. Import it in Blender with blender/kit25.py: background().

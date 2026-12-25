@@ -44,14 +44,14 @@ Gravity below 1 keeps the drawn shape at rest. With these values the example swi
 ## Checking and tuning
 
 ```
-blender -b x.blend --python physcheck.py
-blender -b x.blend --python physcheck.py -- --only tail --rebake "s.mass=.25; s.bending_stiffness=6"
+blender -b x.blend --python-exit-code 1 --python physcheck.py
+blender -b x.blend --python-exit-code 1 --python physcheck.py -- --only tail --rebake "s.mass=.25; s.bending_stiffness=6"
 ```
 
 It compares every proxy with the same proxy without cloth, and prints swing per stretch of frames, the largest jump and the largest stretch with its frame. Run several `--rebake` variants at the same time (`blender -t 4` each) and choose from the numbers. Then look at a contact sheet:
 
 ```
-blender -b x.blend --python frames.py -- --out /tmp/f --start 1 --end 264 --step 8 --res 405x720
+blender -b x.blend --python-exit-code 1 --python frames.py -- --out /tmp/f --start 1 --end 264 --step 8 --res 405x720
 ```
 
 - Swing near 0: pins too strong. Stretch above 20 %: more tension, or slightly higher weights near the root.
@@ -63,7 +63,7 @@ blender -b x.blend --python frames.py -- --out /tmp/f --start 1 --end 264 --step
 The bake belongs to the animation. After changing keys, select any proxy and use Physics > Cloth > Cache > Delete All Bakes, then Bake All Dynamics; or from the shell:
 
 ```
-blender -b x.blend --python-expr "import bpy; bpy.context.scene.frame_set(1); bpy.ops.ptcache.free_bake_all(); bpy.ops.ptcache.bake_all(bake=True); bpy.ops.wm.save_mainfile()"
+blender -b x.blend --python-exit-code 1 --python-expr "import bpy; bpy.context.scene.frame_set(1); bpy.ops.ptcache.free_bake_all(); bpy.ops.ptcache.bake_all(bake=True); bpy.ops.wm.save_mainfile()"
 ```
 
 For a longer animation, extend `point_cache.frame_end` of every cloth first (`charkit.bake(1, END)` does it).

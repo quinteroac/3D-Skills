@@ -22,7 +22,7 @@ python3 tools/doctor.py
 
 It lists the programs (Blender 5, ffmpeg, uv), the ComfyUI server and the models each stage needs, with official download links for whatever is missing. `COMFY_URL` selects another server. Tools marked `uv run` carry their own dependencies.
 
-Check the Blender side before starting: `blender -b --python examples/starter.py -- /tmp/starter.blend` builds a small complete character in seconds.
+Check the Blender side before starting: `blender -b --python-exit-code 1 --python examples/starter.py -- /tmp/starter.blend` builds a small complete character in seconds. `--python-exit-code 1` goes in every Blender command, before `--python`: without it Blender ends with 0 even if the script fails, and the error passes for a success.
 
 If MiniMax H3 is not available, any image editor and any first/last-frame video model can produce the keyframes and the video. Everything from stage 3 on only needs an mp4 of one full turn.
 
@@ -75,7 +75,7 @@ python3 $T/comfy.py free
 
 - `views.py` finds the frames at 0, 90, 180 and 270 degrees and gives every other frame its angle from the measured width, because generated turns speed up and slow down. Open `vistas/_sheet.png`. If a side view is not an exact profile, pass `--frames front=0,left=34,back=61,right=87`.
 - `slices.py` prints, for every height, the centre and half width/depth of each contour. That is the table for `loft()`.
-- `comfy.py free` releases the video memory. Always run it before rendering with Blender on the same GPU: without memory EEVEE writes blank pictures and reports no error.
+- `comfy.py free` releases the video memory. Always run it before using Blender on the same GPU: without memory EEVEE writes blank pictures and reports no error. `render.sh` does it by itself when ComfyUI is idle, renders the blank frames again, and goes on where it was if the same command is repeated after a stop.
 
 ## 4. Face textures
 
@@ -99,9 +99,9 @@ Keep the whole character in scripts. Rebuilding takes seconds, so every correcti
 Preview after every garment, not at the end:
 
 ```
-blender -b --python scripts/build.py -- --mesh
-blender -b maid_malla.blend --python $T/blender/shots.py -- --out /tmp/v --angles 0,45,90,180
-blender -b maid_malla.blend --python $T/blender/shots.py -- --out /tmp/head --angles 0,40,90,180 --center 0,0,1.44 --scale .5
+blender -b --python-exit-code 1 --python scripts/build.py -- --mesh
+blender -b maid_malla.blend --python-exit-code 1 --python $T/blender/shots.py -- --out /tmp/v --angles 0,45,90,180
+blender -b maid_malla.blend --python-exit-code 1 --python $T/blender/shots.py -- --out /tmp/head --angles 0,40,90,180 --center 0,0,1.44 --scale .5
 python3 $T/sheet.py /tmp/v.png 900 /tmp/v_*.png
 ```
 
@@ -110,14 +110,14 @@ python3 $T/sheet.py /tmp/v.png 900 /tmp/v_*.png
 Bones, analytic weights, leg IK, invisible colliders, light cloth proxies that drive the detailed meshes, a test animation with a turn and a jump, and the bake saved inside the `.blend`. Method and tested values: [references/physics.md](references/physics.md).
 
 ```
-blender -b --python scripts/build.py
-blender -b maid.blend --python $T/blender/physcheck.py
+blender -b --python-exit-code 1 --python scripts/build.py
+blender -b maid.blend --python-exit-code 1 --python $T/blender/physcheck.py
 ```
 
 ## 7. Compare, correct, deliver
 
 ```
-blender -b maid.blend --python $T/blender/shots.py -- --out /tmp/c --angles 0,45,90,135,180,225,270,315
+blender -b maid.blend --python-exit-code 1 --python $T/blender/shots.py -- --out /tmp/c --angles 0,45,90,135,180,225,270,315
 uv run -q --script $T/compare.py vistas /tmp/c renders/comparacion.png front=0,a045=45,left=90,a135=135,back=180,a225=225,right=270,a315=315
 JOBS=4 $T/render.sh maid.blend renders/demo.mp4 1 264 1080x1920
 $T/render.sh maid.blend renders/giro.mp4 1 120 1080x1920 --hold 1 --orbit 360

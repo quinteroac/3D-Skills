@@ -1,12 +1,13 @@
 """A clip as transparent pictures, for engines that only show pictures or video:
 
-  blender -b export/name.blend --python frames.py -- --clip idle --out frames/idle [--size 1200] [--fps 15] [--set eyes=shut] [--shape mouth_smile=1] [--blink 1.2,4.1] [--only 0,30] [--webm]
+  blender -b export/name.blend --python-exit-code 1 --python frames.py -- --clip idle --out frames/idle [--size 1200] [--fps 15] [--set eyes=shut] [--shape mouth_smile=1] [--blink 1.2,4.1] [--only 0,30] [--webm]
 
 Reads export/name.json next to the .blend. Writes <out>_0000.png... (straight alpha, the framing of the master drawing); --webm also writes <out>.webm (VP9 with
 transparency; not every engine reads its transparency). A loop leaves out its last frame, which equals the first. --blink closes the eyes at those seconds: in the
 game the code does it, in pictures it has to be drawn. --shape does the same with the mouth: a smile, or an open mouth for the talking pictures. --only renders just those frame numbers."""
 import argparse, json, os, subprocess, sys
 import bpy
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import safe
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); A = p.add_argument
 A("--clip", required=True); A("--out", required=True); A("--size", type=int, default=1200, help="height in pixels"); A("--fps", type=float, default=15); A("--set", action="append", default=[]); A("--shape", action="append", default=[], help="blend shape held in every picture, name=value"); A("--blink", default=""); A("--only"); A("--webm", action="store_true")
 a = p.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []); R = json.load(open(os.path.splitext(bpy.data.filepath)[0] + ".json", encoding="utf-8")); sc = bpy.context.scene
@@ -32,6 +33,6 @@ for i in [int(q) for q in a.only.split(",")] if a.only else range(n):
         v = max(max(0, 1 - max(0, abs(t - b) - .03) / .09) for b in blinks)
         for k in keys:
             if shape in k.key_blocks and not (k.animation_data and k.animation_data.action): k.key_blocks[shape].value = v
-    sc.render.filepath = os.path.abspath(f"{a.out}_{i:04d}.png"); bpy.ops.render.render(write_still=True)
+    safe.still(f"{a.out}_{i:04d}.png")
 if a.webm: subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(a.fps), "-i", a.out + "_%04d.png", "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-crf", "24", "-b:v", "0", "-row-mt", "1", a.out + ".webm"], check=True)
 print(f"FRAMES {a.out}: {n} at {a.fps:g} per second" + (f", rendered only {a.only}" if a.only else ""))

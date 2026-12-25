@@ -8,7 +8,7 @@
   key.py in.png out.png [--split] [--min-area .0005] [--pad 16] [--low .06] [--high .92] [--like other.json] [--full] [--holes mask.png]
 
 --split      writes every separate object as out_00.png, out_01.png... (left to right, top to bottom).
---place      the picture is an enlarged area made with zoom.py: --place x0,y0,x1,y1 --canvas WxH put the cut-out back where it belongs.
+--place      the picture is an enlarged area of a larger one: --place x0,y0,x1,y1 --canvas WxH put the cut-out back where it belongs.
 --like       crops to the box of another cut-out: for expressions and layers that must line up pixel by pixel with it.
 --full       does not crop: front.py compares pictures of the same size.
 A JSON next to each output keeps its box in the source picture: {"src":[W,H],"box":[x0,y0,x1,y1]}.
@@ -22,7 +22,7 @@ from scipy import ndimage as nd
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("src"); p.add_argument("out"); p.add_argument("--split", action="store_true"); p.add_argument("--min-area", type=float, default=.0005)
 p.add_argument("--pad", type=int, default=16); p.add_argument("--low", type=float, default=.06); p.add_argument("--high", type=float, default=.92)
-p.add_argument("--like"); p.add_argument("--full", action="store_true"); p.add_argument("--place", help="the source is an enlarged area: its box x0,y0,x1,y1 in the master, printed by zoom.py"); p.add_argument("--canvas", help="WxH of the master, with --place"); p.add_argument("--holes", help="picture of the same size as the source: white = cut out (eye openings from eyes.py)"); a = p.parse_args()
+p.add_argument("--like"); p.add_argument("--full", action="store_true"); p.add_argument("--place", help="the source is an enlarged area: its box x0,y0,x1,y1 in the master"); p.add_argument("--canvas", help="WxH of the master, with --place"); p.add_argument("--holes", help="picture of the same size as the source: white = cut out, such as the openings of the eyes"); a = p.parse_args()
 im = np.asarray(Image.open(a.src).convert("RGB")).astype(np.float32) / 255
 border = np.concatenate([im[:6].reshape(-1, 3), im[-6:].reshape(-1, 3), im[:, :6].reshape(-1, 3), im[:, -6:].reshape(-1, 3)])
 bg = np.median(border, 0); ex = lambda c: c[..., 1] - np.maximum(c[..., 0], c[..., 2])

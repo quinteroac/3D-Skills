@@ -13,7 +13,7 @@ if len(src) == 1 and src[0].rsplit(".", 1)[-1].lower() in ("mp4", "webm", "mov",
     run(["-i", src[0], "-vf", f"select='between(n,{o.a},{o.to})*not(mod(n-{o.a},{o.every}))',scale={o.width}:-1,tile={cols}x{math.ceil(k / cols)}", "-frames:v", "1", "-fps_mode", "vfr", out])
     print(f"{out}: {k} frames, {o.a}..{min(o.to, n - 1)} every {o.every} (video has {n})")
 else:
-    cols = o.cols or min(4, len(src)); rows = math.ceil(len(src) / cols); H = o.width * 16 // 9
+    cols = o.cols or min(4, len(src)); rows = math.ceil(len(src) / cols); wh = [tuple(map(int, subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0:s=x', f], capture_output=True, text=True).stdout.split('x')[:2])) for f in src]; H = max(round(o.width * h / w) for w, h in wh) // 2 * 2
     f = "".join(f"[{i}]format=rgba,scale={o.width}:{H}:force_original_aspect_ratio=decrease,pad={o.width}:{H}:(ow-iw)/2:(oh-ih)/2:gray[p{i}];" for i in range(len(src)))
     f += "".join(f"[p{i}]" for i in range(len(src))) + (f"xstack=inputs={len(src)}:fill=gray:layout=" + "|".join(f"{(i % cols) * o.width}_{(i // cols) * H}" for i in range(len(src))) if len(src) > 1 else "null")
     run(sum((["-i", s] for s in src), []) + ["-filter_complex", f, "-frames:v", "1", out]); print(out)

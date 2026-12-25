@@ -1,0 +1,7 @@
+How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video.
+
+integrated_multimodal_description: [Shot 1] 2D anime background animation with crisp cel shading and clean dark line art, a rainy night palette of deep blue and teal with warm red and amber light, eye-level frontal composition. The empty ramen stall of Picture 1 at night, with nobody in it. The round red paper lantern that hangs from its hook on a short cord swings like a pendulum the whole time, clearly and regularly, from left to right and back, pushed by the wind, its cord always taut and its hook fixed. Its warm light flickers softly. Thick white steam rises from the big bowl of ramen on the counter, curling and folding as it climbs, and fades above. The pink neon fish on the wall blinks off for an instant twice. Fine rain falls in the alley behind. The camera pushes in very slowly and smoothly toward the bowl, a few centimetres, with no rotation. Nothing else moves; the wooden counter, the shelf, the bottles and the bowl stay solid and unchanged. One single continuous shot with no cuts.
+
+overall_soundscape: Steady soft rain on a roof, the regular wooden creak of the swinging lantern at each end of its swing, broth simmering quietly, a faint electric buzz of the neon sign that cuts out when it blinks.
+
+non_diegetic_music: None.

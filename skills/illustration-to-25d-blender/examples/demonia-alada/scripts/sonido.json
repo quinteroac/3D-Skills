@@ -1,0 +1,8 @@
+{"frames": 124, "fps": 24, "space": "cathedral", "loudness": -18, "sounds": [
+  {"sound": "wind", "level": -1, "gust": 0.7, "howl": 0.5},
+  {"sound": "drone", "name": "fondo grave", "notes": "D2 A2", "dark": 0.8, "level": {"0": -20, "60": -12, "123": -7}},
+  {"sound": "cloth", "name": "vestido al subir las alas", "level": -8, "at": [24, 30]},
+  {"sound": "wings", "name": "golpe de alas", "level": 10, "size": 1.6, "at": [40], "follow": "../analisis/ojos.json"},
+  {"sound": "whoosh", "name": "se acerca", "level": -4, "size": 2.0, "pitch": 0.7, "at": [70]},
+  {"sound": "cloth", "name": "llega", "level": -4, "at": [100], "size": 1.4},
+  {"sound": "gleam", "name": "ojos", "level": -14, "pitch": 0.7, "at": [104]}]}

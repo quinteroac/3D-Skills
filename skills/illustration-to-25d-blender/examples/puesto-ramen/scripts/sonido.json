@@ -1,0 +1,7 @@
+{"frames": 124, "fps": 24, "space": "street", "loudness": -22, "sounds": [
+  {"sound": "rain", "on": "roof", "level": 0, "density": 0.8},
+  {"sound": "rain", "name": "lluvia lejos", "on": "street", "level": -6},
+  {"sound": "simmer", "level": -8, "pan": 0.4},
+  {"sound": "hum", "level": -9, "pan": 0.55, "buzz": 0.8, "ride": {"signal": "../analisis/senales.json", "name": "neon"}},
+  {"sound": "zap", "level": -14, "pan": 0.55, "size": 0.5, "at": {"signal": "../analisis/senales.json", "name": "neon", "when": "on"}},
+  {"sound": "creak", "level": -7, "pan": -0.4, "size": 0.7, "at": {"signal": "../analisis/senales.json", "name": "farol"}}]}
