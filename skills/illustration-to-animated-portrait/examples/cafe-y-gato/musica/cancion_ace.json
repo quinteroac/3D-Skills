@@ -1,0 +1,9 @@
+{
+ "seed": 7,
+ "seconds": 31.28,
+ "caption": "Instrumental lo-fi jazz cafe piece, 84 BPM, 4/4, F major. Warm felt piano, soft upright bass, brushed drums, light vinyl crackle. Calm sunny morning mood. Begins with piano alone, the drums come in after four bars, ends softly.",
+ "lyrics": "",
+ "plan": "bpm: 84\ncaption: A gentle lo-fi jazz-hop instrumental opens with the warm sound of vinyl crackle\n  before settling into an intimate trio arrangement. A mellow acoustic piano leads\n  with expressive chords and melodic runs, supported by a smooth walking upright bass\n  line that provides a steady harmonic foundation. The drum kit features soft brushwork\n  on the snare and delicate cymbal hits, creating a relaxed, swinging groove characteristic\n  of cool jazz or lounge music. The piece maintains a consistently calm and introspective\n  mood throughout its runtime.\nduration: 32\nkeyscale: F major\nlanguage: unknown\ntimesignature: 4",
+ "abc": "X:1\nT:\nM:4/4\nL:1/16\nQ:1/4=84\nV: Vocal clef=treble name=\"Vocal Melody\" snm=\"Vocal\"\nV: Ins clef=treble name=\"Ins Melody\" snm=\"Inst.\"\nK:F\n% intro\nV: Vocal\nZ|\nV: Ins\nz8c2d2f2g2|\n% verse\nV: Vocal\n\"Fmaj7\"z16|\"F#dim7\"z16|\"Gm7\"z16|\"C7\"z16|\nV: Ins\naaz8z2cdfg|aaz8z2cdfg|aa3f3dfgaf4z|z4zcdfc'2ba2f3|\nV: Vocal\n\"Fmaj7\"z16|\"F#dim7\"z16|\"Gm7\"z16|\"C7\"z16|\nV: Ins\nc8z2c2d2f2|aa4zba2f3cdfg|aaz2f3dfgaf4z|z4zcdfa2ba2f3|\n% outro\nV: Vocal\n\"Fmaj7\"z16|\"Fmaj7\"z16|\nV: Ins\ne4c2A4e2c'2a'2-|a'8-a'2z6|\n\n",
+ "model": "ACE Music v1 Flash"
+}

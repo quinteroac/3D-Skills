@@ -1,0 +1,429 @@
+{
+ "name": "cafe-y-gato",
+ "canvas": [
+  1792,
+  2688
+ ],
+ "fps": 30,
+ "seconds": 12,
+ "loop": true,
+ "seed": 11,
+ "puppet": "puppet.json",
+ "reference": "ref/dibujo.jpg",
+ "scenery": [
+  {
+   "name": "jardin",
+   "image": "capas/jardin.png",
+   "depth": "capas/jardin_depth.png",
+   "near": -300,
+   "far": -4200,
+   "cell": 45
+  },
+  {
+   "name": "flores",
+   "image": "capas/flores.png",
+   "z": -900,
+   "cell": 50
+  },
+  {
+   "name": "banco",
+   "image": "capas/banco.png",
+   "z": -260
+  }
+ ],
+ "breath": {
+  "period": 4
+ },
+ "show": {
+  "ojos": "abiertos"
+ },
+ "shapes": {
+  "mouth_smile": 0.25
+ },
+ "blinks": [
+  {
+   "shape": "blink",
+   "every": [
+    2.4,
+    4.6
+   ]
+  },
+  {
+   "variant": "gato_ojos",
+   "to": "cerrados",
+   "every": [
+    3.5,
+    6
+   ],
+   "close": 0.06,
+   "hold": 0.1,
+   "open": 0.1
+  }
+ ],
+ "gaze": {
+  "bones": [
+   "iris_i",
+   "iris_d"
+  ],
+  "x": 7,
+  "y": 4,
+  "every": [
+   2.8,
+   4.5
+  ]
+ },
+ "tracks": [
+  {
+   "bone": "pecho",
+   "y": {
+    "follow": [
+     [
+      "breath",
+      -9
+     ]
+    ]
+   },
+   "sx": {
+    "base": 1,
+    "follow": [
+     [
+      "breath",
+      0.012
+     ]
+    ]
+   },
+   "sy": {
+    "base": 1,
+    "follow": [
+     [
+      "breath",
+      0.008
+     ]
+    ]
+   }
+  },
+  {
+   "bone": "cuello",
+   "y": {
+    "follow": [
+     [
+      "breath",
+      12
+     ]
+    ]
+   }
+  },
+  {
+   "bone": "cabeza",
+   "pitch": {
+    "follow": [
+     [
+      "breath",
+      -0.3,
+      0.25
+     ]
+    ]
+   },
+   "roll": {
+    "swing": [
+     [
+      0.22,
+      12,
+      0.1
+     ]
+    ]
+   }
+  },
+  {
+   "bone": "hombro_t",
+   "y": {
+    "follow": [
+     [
+      "breath",
+      -2,
+      0.1
+     ]
+    ]
+   }
+  },
+  {
+   "bone": "mano_t",
+   "roll": {
+    "swing": [
+     [
+      0.35,
+      6,
+      0.2
+     ]
+    ]
+   }
+  },
+  {
+   "bone": "hombro_g",
+   "y": {
+    "follow": [
+     [
+      "breath",
+      -4,
+      0.1
+     ]
+    ]
+   }
+  },
+  {
+   "bone": "mano_g",
+   "y": {
+    "follow": [
+     [
+      "breath",
+      9,
+      0.1
+     ]
+    ]
+   }
+  },
+  {
+   "bone": "gato",
+   "sy": {
+    "base": 1,
+    "swing": [
+     [
+      0.007,
+      2.4
+     ]
+    ]
+   }
+  },
+  {
+   "bone": "gato_lomo",
+   "y": {
+    "swing": [
+     [
+      -4,
+      2.4,
+      0.05
+     ]
+    ]
+   }
+  },
+  {
+   "bone": "gato_cabeza",
+   "y": {
+    "swing": [
+     [
+      -2,
+      2.4,
+      0.1
+     ]
+    ]
+   },
+   "roll": {
+    "swing": [
+     [
+      0.7,
+      12,
+      0.3
+     ]
+    ]
+   }
+  },
+  {
+   "bone": "oreja_i",
+   "roll": {
+    "twitch": [
+     [
+      -13,
+      5,
+      0.4,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "bone": "oreja_d",
+   "roll": {
+    "twitch": [
+     [
+      10,
+      6.5,
+      0.4,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "bone": "cola_2",
+   "roll": {
+    "swing": [
+     [
+      1.4,
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "bone": "cola_3",
+   "roll": {
+    "swing": [
+     [
+      5,
+      6,
+      0.9
+     ],
+     [
+      2.5,
+      3,
+      0.1
+     ]
+    ]
+   }
+  }
+ ],
+ "wind": {
+  "strength": 1.5,
+  "seconds": 3.4
+ },
+ "elements": [
+  {
+   "type": "wind",
+   "part": "flores",
+   "from": [
+    300,
+    1890
+   ],
+   "to": [
+    250,
+    560
+   ],
+   "amount": 20,
+   "seconds": 4,
+   "waves": 0.5
+  },
+  {
+   "type": "steam",
+   "after": "antebrazo",
+   "bone": "mano_t",
+   "at": [
+    722,
+    1168
+   ],
+   "size": [
+    400,
+    440
+   ],
+   "z": 160,
+   "strength": 0.8,
+   "color": "#ffffff"
+  },
+  {
+   "type": "particles",
+   "shape": "petal",
+   "area": [
+    -500,
+    -300,
+    1500,
+    900
+   ],
+   "z": [
+    -800,
+    -350
+   ],
+   "count": 14,
+   "size": [
+    30,
+    48
+   ],
+   "life": 9
+  },
+  {
+   "type": "particles",
+   "shape": "petal",
+   "area": [
+    -700,
+    1100,
+    900,
+    2000
+   ],
+   "z": [
+    350,
+    700
+   ],
+   "count": 5,
+   "size": [
+    44,
+    66
+   ],
+   "life": 7
+  },
+  {
+   "type": "particles",
+   "shape": "dot",
+   "area": [
+    0,
+    200,
+    1792,
+    1500
+   ],
+   "z": [
+    -700,
+    -200
+   ],
+   "count": 30,
+   "size": [
+    6,
+    15
+   ],
+   "life": 8,
+   "opacity": {
+    "base": 0.5,
+    "swing": [
+     [
+      0.12,
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "type": "light",
+   "at": [
+    1500,
+    250
+   ],
+   "radius": 1700,
+   "color": "#ffe2a8",
+   "strength": {
+    "base": 0.06,
+    "noise": [
+     [
+      0.035,
+      4,
+      3
+     ]
+    ]
+   }
+  }
+ ],
+ "camera": {
+  "x": {
+   "swing": [
+    [
+     34,
+     12
+    ]
+   ]
+  },
+  "y": {
+   "swing": [
+    [
+     8,
+     12,
+     0.25
+    ]
+   ]
+  }
+ }
+}

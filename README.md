@@ -1,14 +1,15 @@
 # 3D-Skills
 
-Three agent skills that start from one picture of a character and end in Blender, or in a game. Any agent that can read a `SKILL.md` and run shell commands can use them.
+Four agent skills that start from one picture of a character and end in Blender, in a video or in a game. Any agent that can read a `SKILL.md` and run shell commands can use them.
 
 | Skill | From | To |
 |---|---|---|
 | [`character-turntable-to-blender`](skills/character-turntable-to-blender/SKILL.md) | a character | a 360-degree turntable video, then a clean rigged 3D model with cloth and hair physics |
 | [`illustration-to-25d-blender`](skills/illustration-to-25d-blender/SKILL.md) | an illustration | an animated shot as a video, then the same shot rebuilt in Blender in 2.5D |
 | [`illustration-to-game-character`](skills/illustration-to-game-character/SKILL.md) | an illustration | a living character for visual novels and point and click games: it breathes, blinks, looks at the pointer, talks and changes expression. glTF, with runtimes for the web and Godot 4 |
+| [`illustration-to-animated-portrait`](skills/illustration-to-animated-portrait/SKILL.md) | an illustration or a character | an animated portrait that loops without a seam or follows a song: breath, blinks, wind, and the elements of the picture that you approve in a plan. Video, GIF and `.blend` |
 
-**Which one?** If the character must walk around or turn its back, the first. If you want a fixed cinematic shot, the second. If it must react to the player, seen from the front, the third.
+**Which one?** If the character must walk around or turn its back, the first. If you want a fixed cinematic shot, the second. If it must react to the player, seen from the front, the third. If the picture should stay as it is and come alive, with or without music, the fourth.
 
 ### character-turntable-to-blender
 
@@ -28,6 +29,14 @@ The web demo that the skill exports: one `.html` file that works offline.
 
 ![Four moments of the demo: dialogue, a laugh, a sip of coffee and petting the cat](docs/illustration-to-game-character.jpg)
 
+### illustration-to-animated-portrait
+
+The plan that you approve, with every element numbered, and three moments of the loop.
+
+![The numbered plan next to three moments of the portrait: breathing in, a blink and a look aside](docs/illustration-to-animated-portrait.jpg)
+
+New songs are made with [ACE Music](https://acemusic.ai) v1 Flash. Your own music works too, and so does silence.
+
 ## Install
 
 ```bash
@@ -42,6 +51,7 @@ The links are for Claude Code. Other agents can read the `SKILL.md` files from t
 
 - [Blender](https://www.blender.org/download/) 5, `ffmpeg`, Python 3.10 or newer and [`uv`](https://docs.astral.sh/uv/). The tools that need Python packages fetch them through `uv`.
 - For the AI stages, [ComfyUI](https://github.com/comfyanonymous/ComfyUI) with MiniMax H3. `COMFY_URL` selects another server. Another image editor or video model can take its place; each skill says from which stage it is no longer needed.
+- Only for new songs in the animated portrait, [ACE Music v1 Flash](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash) in ComfyUI, 6.9 GB. It has its own licence.
 - Google Chrome to photograph and film the web demo, and Godot 4 only if you want that project.
 
 Each skill checks the computer and gives the links for whatever is missing:
@@ -70,4 +80,4 @@ Make a folder with the picture in `ref/original.png` and ask your agent:
 
 ## License
 
-MIT for the code and the text. The characters in `examples/` and `docs/` are there to reproduce the examples and are not covered by it.
+MIT for the code and the text. The characters and the song in `examples/` and `docs/` are there to reproduce the examples and are not covered by it.

@@ -1,0 +1,19 @@
+{
+ "title": "Café y gato: plan de animación",
+ "image": "ref/dibujo.jpg",
+ "settings": [["Duración", "bucle de 12 s sin música; versión de 30 s con música"], ["Formato", "1080x1620, 30 fps, .mp4"], ["Cámara", "deslizamiento muy leve: el jardín se mueve detrás de ella"], ["Música", "pieza instrumental nueva con ACE Music: jazz lo-fi de cafetería, 84 pulsos por minuto, piano, contrabajo y escobillas"]],
+ "columns": ["Nº", "Elemento", "Movimiento", "Intensidad", "Con música"],
+ "rows": [
+  {"box": [0.12, 0.38, 0.9, 0.8], "cells": ["Pecho y hombros", "respiración de 4 s; la taza sube con ella y la cabeza apenas se mueve", "media", "respira a compás"]},
+  {"box": [0.37, 0.235, 0.64, 0.32], "cells": ["Ojos", "parpadeo irregular, a veces doble; pequeños cambios de mirada", "normal", "los cierra al acabar la canción"]},
+  {"box": [0.27, 0.05, 0.83, 0.55], "cells": ["Pelo", "lo mece la brisa, con física", "suave", "más brisa en las partes fuertes"]},
+  {"box": [0.3, 0.2, 0.52, 0.5], "cells": ["Café", "vapor", "suave", "igual"]},
+  {"box": [0.2, 0.61, 0.85, 0.99], "cells": ["Gato", "respira más deprisa, parpadea, sacude una oreja y mueve la cola", "suave", "la cola va con el pulso"]},
+  {"box": [0.0, 0.2, 0.27, 0.42], "cells": ["Flores", "viento", "suave", "más viento en las partes fuertes"]},
+  {"box": [0.0, 0.0, 1.0, 0.45], "cells": ["Aire", "pétalos y motas de polen que cruzan por detrás", "muy suave", "más motas con los agudos"]},
+  {"box": [0.76, 0.0, 1.0, 0.2], "cells": ["Luz", "el sol cambia un poco, como entre hojas", "muy suave", "crece con la música"]}
+ ],
+ "invented": ["La coronilla, el pelo de detrás y el cuerpo bajo los brazos y el gato, que el dibujo no enseñaba.", "Los pétalos, las motas y el vapor no están en el dibujo."],
+ "labels": {"settings": "Ajustes", "invented": "Por inventar"},
+ "approved": null
+}
