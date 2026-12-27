@@ -1,0 +1,7 @@
+How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the 5.17-second mark of the target video.
+
+integrated_multimodal_description: [Shot 1] Simple 2D hand-drawn doodle animation, black marker outlines, pale mauve grey fill, on one uniform flat pure green background. The same tall thin cat that stands on two legs like a person walks cheerfully in place, as on a treadmill, facing right, always in the same position in the centre of the frame and always the same size. A classic looping cartoon walk cycle, two steps per second, regular as a clock: the long thin legs swing one after the other with bending knees, the feet pass each other and land on the heel, the body bobs up and down a little on every step, the long arms swing opposite to the legs, the long tail sways up and down behind it, the head stays towards the viewer with the same tiny smile. The outlines keep the same thickness and the drawing stays simple. The camera holds a completely static shot, the background stays plain uniform green with no floor and no shadow. One single continuous shot with no cuts, no text.
+
+overall_soundscape: Soft light footsteps.
+
+non_diegetic_music: None.

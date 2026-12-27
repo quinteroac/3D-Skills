@@ -1,0 +1,7 @@
+{
+  "1": {"class_type":"LoadImage","inputs":{"image":"$image"}},
+  "2": {"class_type":"LoadImageMask","inputs":{"image":"$mask","channel":"red"}},
+  "3": {"class_type":"LoadImage","inputs":{"image":"$plate"}},
+  "4": {"class_type":"ImageCompositeMasked","inputs":{"destination":["1",0],"source":["3",0],"mask":["2",0],"x":0,"y":0,"resize_source":false}},
+  "out": {"class_type":"PreviewImage","inputs":{"images":["4",0]}}
+}

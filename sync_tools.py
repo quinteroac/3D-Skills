@@ -10,7 +10,7 @@ import argparse, re, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-OWN = {"doctor.py", "check.py", "render.sh", "blender/frames.py", "character-turntable-to-blender/h3.py", "character-turntable-to-blender/sheet.py"}
+OWN = {"doctor.py", "check.py", "render.sh", "blender/frames.py", "character-turntable-to-blender/h3.py", "character-turntable-to-blender/sheet.py", "illustration-to-short-film/film.py"}
 LOCAL = {
     "comfy.py": r"(?m)^SUBFOLDER = .*$",                                      # where ComfyUI leaves the pictures of each skill
     "geometry.py": r"(?m)^<out>_cam\.json with the field of view\..*$",       # what each skill does with the result

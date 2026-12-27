@@ -1,0 +1,763 @@
+{
+ "title": "Paseo",
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 24,
+ "seconds": 30,
+ "bpm": 96,
+ "look": "paper",
+ "actor": {
+  "sprite": "gato",
+  "x": 540,
+  "ground": 1700,
+  "scale": 0.64,
+  "moves": [
+   {
+    "do": "jump",
+    "from": "b35",
+    "to": "b37",
+    "height": 330
+   },
+   {
+    "do": "float",
+    "from": "b37",
+    "height": 46
+   }
+  ]
+ },
+ "music": {
+  "file": "musica/paseo.flac",
+  "level": {
+   "0": 0,
+   "28.7": 0,
+   "28.75": -60
+  }
+ },
+ "tune": {
+  "chords": "C E5 F G",
+  "beats": 2,
+  "level": -3
+ },
+ "scenes": [
+  {
+   "id": "ciudad",
+   "from": 0,
+   "step": "stone",
+   "play": [
+    "marimba"
+   ],
+   "ambience": [
+    {
+     "sound": "city",
+     "level": -6,
+     "horns": 0
+    }
+   ],
+   "layers": [
+    {
+     "image": "ciudad_lejos",
+     "x": -120,
+     "y": 30,
+     "scale": 1.3,
+     "depth": 0.1,
+     "blend": "multiply"
+    },
+    {
+     "fill": "#faf6fa",
+     "y": 1198
+    },
+    {
+     "strip": "ciudad_a",
+     "x": -30,
+     "y": 1200
+    },
+    {
+     "strip": "ciudad_b",
+     "x": 2850,
+     "y": 1200
+    },
+    {
+     "twinkles": [
+      [
+       60,
+       230
+      ],
+      [
+       470,
+       200
+      ],
+      [
+       1090,
+       190
+      ],
+      [
+       1540,
+       560
+      ],
+      [
+       2240,
+       330
+      ],
+      [
+       3420,
+       520
+      ],
+      [
+       4080,
+       400
+      ]
+     ],
+     "y": 1200
+    },
+    {
+     "marks": "line",
+     "y": [
+      1226,
+      1262
+     ]
+    },
+    {
+     "crowd": 10,
+     "y": 1352
+    },
+    {
+     "marks": "cracks",
+     "y": [
+      1440,
+      1540,
+      1640,
+      1755,
+      1850
+     ],
+     "every": [
+      470,
+      520,
+      560,
+      600,
+      640
+     ]
+    },
+    {
+     "marks": "covers",
+     "y": 1580
+    },
+    {
+     "shadow": "rgba(240,214,222,.9)"
+    },
+    "actor"
+   ]
+  },
+  {
+   "id": "playa",
+   "from": "b12",
+   "enter": {
+    "how": "wave"
+   },
+   "step": "sand",
+   "play": [
+    "steel",
+    "shaker"
+   ],
+   "ambience": [
+    {
+     "sound": "sea",
+     "level": 0
+    }
+   ],
+   "layers": [
+    {
+     "image": "playa_lejos",
+     "x": -300,
+     "y": 157,
+     "depth": 0.02,
+     "sky": 46
+    },
+    {
+     "rays": [
+      412,
+      897
+     ],
+     "r": 150
+    },
+    {
+     "thing": "faro",
+     "x": 880,
+     "y": 917,
+     "scale": 0.82,
+     "depth": 0.06,
+     "bop": 0
+    },
+    {
+     "birds": 3,
+     "x": 830,
+     "y": 330
+    },
+    {
+     "shore": 1178
+    },
+    {
+     "marks": "strokes",
+     "y": [
+      1300,
+      1410,
+      1520,
+      1630,
+      1740,
+      1850
+     ],
+     "color": [
+      "rgba(250,226,204,.55)"
+     ],
+     "width": 26,
+     "scatter": 60
+    },
+    {
+     "marks": "pebbles",
+     "y": [
+      1400,
+      1480,
+      1590,
+      1760,
+      1850
+     ],
+     "every": [
+      330,
+      300,
+      350,
+      330,
+      380
+     ]
+    },
+    {
+     "thing": "sombrilla",
+     "x": 60,
+     "y": 1322,
+     "scale": 0.98
+    },
+    {
+     "thing": "caseta",
+     "x": 880,
+     "y": 1300,
+     "scale": 1.08
+    },
+    {
+     "thing": "palmera",
+     "x": 1500,
+     "y": 1330,
+     "scale": 1.18
+    },
+    {
+     "thing": "tablas",
+     "x": 2030,
+     "y": 1322
+    },
+    {
+     "thing": "castillo",
+     "x": 2660,
+     "y": 1345,
+     "scale": 0.95
+    },
+    {
+     "thing": "palmera",
+     "x": 3260,
+     "y": 1320,
+     "scale": 1.12,
+     "flip": true
+    },
+    {
+     "footprints": "rgba(236,204,184,.8)",
+     "line": "rgba(186,142,126,.8)"
+    },
+    {
+     "shadow": "rgba(244,198,172,.85)"
+    },
+    {
+     "thing": "cangrejo",
+     "x": 2150,
+     "y": 1590,
+     "scale": 0.8,
+     "move": "dance"
+    },
+    "actor",
+    {
+     "fly": "gaviota",
+     "from": 9,
+     "to": 11.5,
+     "path": [
+      [
+       1410,
+       560
+      ],
+      [
+       540,
+       390
+      ],
+      [
+       -380,
+       560
+      ]
+     ],
+     "scale": 0.8,
+     "flap": true
+    }
+   ]
+  },
+  {
+   "id": "nieve",
+   "from": "b24",
+   "enter": {
+    "how": "pencil"
+   },
+   "step": "snow",
+   "play": [
+    "musicbox",
+    "sleigh"
+   ],
+   "ambience": [
+    {
+     "sound": "wind",
+     "level": -3,
+     "pitch": 1.3,
+     "howl": 0.2
+    }
+   ],
+   "layers": [
+    {
+     "fill": "#fbfcff"
+    },
+    {
+     "image": "nieve_lejos",
+     "x": -60,
+     "y": 130,
+     "scale": 1.5,
+     "depth": 0.09,
+     "blend": "multiply"
+    },
+    {
+     "fill": "#fdfdff",
+     "y": 1262,
+     "wave": 12
+    },
+    {
+     "marks": "strokes",
+     "y": [
+      1290,
+      1380,
+      1470,
+      1560,
+      1650,
+      1740,
+      1830
+     ],
+     "color": [
+      "rgba(214,226,248,.6)",
+      "rgba(214,226,248,.6)",
+      "rgba(228,220,246,.6)"
+     ],
+     "width": 22,
+     "scatter": 60
+    },
+    {
+     "marks": "mounds",
+     "y": 1300,
+     "every": 620,
+     "size": 170
+    },
+    {
+     "thing": "linterna",
+     "x": 90,
+     "y": 1300,
+     "scale": 0.98
+    },
+    {
+     "thing": "templo",
+     "x": 690,
+     "y": 1285,
+     "scale": 1.18
+    },
+    {
+     "thing": "torii",
+     "x": 1660,
+     "y": 1315,
+     "scale": 1.08
+    },
+    {
+     "thing": "pino",
+     "x": 2790,
+     "y": 1305,
+     "scale": 0.98
+    },
+    {
+     "thing": "linterna",
+     "x": 3700,
+     "y": 1300,
+     "scale": 0.9
+    },
+    {
+     "marks": "mounds",
+     "y": 1375,
+     "every": 830,
+     "size": 190,
+     "seed": 6
+    },
+    {
+     "marks": "dashes",
+     "y": 1480
+    },
+    {
+     "footprints": "rgba(196,212,240,.75)",
+     "line": "rgba(122,142,190,.85)"
+    },
+    {
+     "shadow": "rgba(204,214,242,.95)"
+    },
+    {
+     "weather": "snow",
+     "depth": 0.33
+    },
+    {
+     "weather": "petals"
+    },
+    {
+     "thing": "rama",
+     "x": -205,
+     "y": 700,
+     "scale": 1.12,
+     "depth": 0.36,
+     "pin": [
+      0,
+      1
+     ],
+     "move": "sway",
+     "bop": 0
+    },
+    "actor",
+    {
+     "weather": "snow",
+     "count": 17,
+     "size": 15,
+     "fall": 170,
+     "depth": 0.63,
+     "seed": 50
+    },
+    {
+     "marks": "mounds",
+     "y": 1905,
+     "every": 1150,
+     "size": 260,
+     "color": "rgba(104,112,146,.95)",
+     "width": 7
+    }
+   ]
+  },
+  {
+   "id": "luna",
+   "from": "b36",
+   "enter": {
+    "how": "jump"
+   },
+   "step": "moon",
+   "play": [
+    "pad",
+    "musicbox"
+   ],
+   "layers": [
+    {
+     "fill": "#fdfcfe"
+    },
+    {
+     "marks": "strokes",
+     "y": [
+      120,
+      360,
+      600,
+      840,
+      1080
+     ],
+     "depth": 0.01,
+     "every": 1500,
+     "color": [
+      "rgba(232,226,250,.42)",
+      "rgba(252,228,240,.42)"
+     ],
+     "width": 60,
+     "size": 620,
+     "scatter": 150
+    },
+    {
+     "image": "lunita",
+     "x": 96,
+     "y": 110,
+     "scale": 0.5,
+     "depth": 0.012,
+     "blend": "multiply",
+     "bop": 0.012
+    },
+    {
+     "stars": 40,
+     "clear": [
+      [
+       330,
+       350,
+       270
+      ]
+     ]
+    },
+    {
+     "comet": 24.375
+    },
+    {
+     "thing": "planeta",
+     "x": 920,
+     "y": 605,
+     "scale": 0.53,
+     "depth": 0.045,
+     "move": "float",
+     "bop": 0
+    },
+    {
+     "fly": "ovni",
+     "from": "b40",
+     "to": "b46",
+     "path": [
+      [
+       -260,
+       690
+      ],
+      [
+       200,
+       560
+      ],
+      [
+       560,
+       760
+      ],
+      [
+       1340,
+       640
+      ]
+     ],
+     "scale": 0.56,
+     "sound": {
+      "sound": "slide",
+      "at": [
+       "b40"
+      ],
+      "size": 3.4,
+      "up": 0.4,
+      "pitch": 1.6,
+      "level": -14
+     }
+    },
+    {
+     "fill": "#f3f1f5",
+     "y": 1232,
+     "wave": 8
+    },
+    {
+     "marks": "strokes",
+     "y": [
+      1270,
+      1380,
+      1490,
+      1600,
+      1710,
+      1820
+     ],
+     "color": [
+      "rgba(255,255,255,.8)",
+      "rgba(255,255,255,.8)",
+      "rgba(233,227,240,.8)"
+     ],
+     "width": 24,
+     "scatter": 60
+    },
+    {
+     "thing": "base",
+     "x": -120,
+     "y": 1250,
+     "scale": 0.92
+    },
+    {
+     "thing": "cohete",
+     "x": 1900,
+     "y": 1300,
+     "scale": 1.15,
+     "move": [
+      {
+       "do": "launch",
+       "at": "b42"
+      }
+     ]
+    },
+    {
+     "thing": "invernadero",
+     "x": 2370,
+     "y": 1262,
+     "scale": 0.95
+    },
+    {
+     "thing": "rover",
+     "x": 1500,
+     "y": 1375,
+     "scale": 0.9,
+     "move": [
+      {
+       "do": "roll",
+       "speed": -40
+      }
+     ]
+    },
+    {
+     "marks": "craters",
+     "y": [
+      1465,
+      1590,
+      1790,
+      1880
+     ],
+     "every": [
+      520,
+      640,
+      700,
+      620
+     ]
+    },
+    {
+     "footprints": true
+    },
+    {
+     "shadow": "rgba(218,208,222,.95)"
+    },
+    "actor"
+   ]
+  }
+ ],
+ "bursts": [
+  {
+   "at": "b2",
+   "x": 330,
+   "y": 700,
+   "shape": "heart",
+   "count": 5
+  },
+  {
+   "at": "b6",
+   "x": 760,
+   "y": 560,
+   "sound": {
+    "sound": "coin",
+    "at": [
+     "b6"
+    ],
+    "level": -15
+   }
+  },
+  {
+   "at": "b8",
+   "x": 640,
+   "y": 470,
+   "shape": "heart",
+   "count": 4
+  },
+  {
+   "at": "b16",
+   "x": 400,
+   "y": 820,
+   "count": 9
+  },
+  {
+   "at": "b20",
+   "x": 800,
+   "y": 760,
+   "shape": "heart",
+   "count": 4
+  },
+  {
+   "at": "b28",
+   "x": 780,
+   "y": 620
+  },
+  {
+   "at": "b32",
+   "x": 540,
+   "y": 620,
+   "shape": "petal"
+  },
+  {
+   "at": "b37",
+   "x": 560,
+   "y": 1640,
+   "count": 9
+  },
+  {
+   "at": "b40",
+   "x": 760,
+   "y": 520
+  }
+ ],
+ "notes": {
+  "at": [
+   "b2",
+   "b6",
+   "b10",
+   "b15",
+   "b18",
+   "b22",
+   "b27",
+   "b31",
+   "b39",
+   "b42"
+  ],
+  "x": 640,
+  "y": 930
+ },
+ "sounds": [
+  {
+   "sound": "bell",
+   "size": 0.3,
+   "at": [
+    "b9"
+   ],
+   "level": -8,
+   "pan": -0.4
+  },
+  {
+   "sound": "notes",
+   "on": "musicbox",
+   "notes": "C5 D5 E5 G5 A5 C6 D6 E6 G6 A6 C7 E7",
+   "spread": 0.052,
+   "at": [
+    21.9
+   ],
+   "level": -8
+  },
+  {
+   "sound": "notes",
+   "notes": "G3 C4 E4 G4 C5 E5",
+   "at": [
+    "b46"
+   ],
+   "level": 4
+  },
+  {
+   "sound": "notes",
+   "on": "musicbox",
+   "notes": "C6 E6 G6 C7",
+   "spread": 0.078,
+   "at": [
+    28.91
+   ],
+   "level": -5
+  }
+ ],
+ "ending": {
+  "how": "circle",
+  "from": "b46",
+  "radius": 400,
+  "pop": "b47",
+  "shape": "heart"
+ }
+}

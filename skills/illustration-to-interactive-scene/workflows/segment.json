@@ -1,0 +1,7 @@
+{
+  "1": {"class_type":"LoadImage","inputs":{"image":"$image"}},
+  "2": {"class_type":"UNETLoader","inputs":{"unet_name":"sam3.1_multiplex_fp16.safetensors","weight_dtype":"default"}},
+  "3": {"class_type":"SAM3_Detect","inputs":{"model":["2",0],"image":["1",0],"positive_coords":"$positive","negative_coords":"$negative","threshold":0.5,"refine_iterations":1,"individual_masks":false}},
+  "4": {"class_type":"MaskToImage","inputs":{"mask":["3",0]}},
+  "out": {"class_type":"PreviewImage","inputs":{"images":["4",0]}}
+}
