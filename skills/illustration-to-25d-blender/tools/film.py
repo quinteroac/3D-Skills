@@ -40,7 +40,7 @@ for i, s in enumerate(J["shots"]):
     if over >= y - x or shots and over >= shots[-1]["n"]: raise SystemExit(f"shot {i + 1}: a join of {over} frames needs longer shots")
     shots.append(dict(name=s["file"], file=f, still=still, sound=q["sound"] and s.get("level", 0) is not None, a=x, n=y - x, join=join, over=over, level=s.get("level", 0) or 0, fit=s.get("fit", "crop"), size=q["size"]))
 at = 0
-for i, s in enumerate(shots): at -= s["over"]; s["at"] = at; at += s["n"]; print(f"  {i + 1:2}  frame {s['at']:5} to {at - 1:5}   {s['n']:4} frames   " + (f"{s['join']} of {s['over']}" if s["over"] else "cut" if i else "opens") + f"   {s["name"]}")
+for i, s in enumerate(shots): at -= s["over"]; s["at"] = at; at += s["n"]; print(f"  {i + 1:2}  frame {s['at']:5} to {at - 1:5}   {s['n']:4} frames   " + (f"{s['join']} of {s['over']}" if s["over"] else "cut" if i else "opens") + f"   {s['name']}")
 print(f"  {at} frames, {at / fps:.2f} s"); W, H = J.get("size") or shots[0]["size"]; W, H = [2 * round(q / (6 if a.draft else 2)) for q in (W, H)]
 if a.plan: sys.exit()
 

@@ -2,7 +2,7 @@
 
   blender -b --factory-startup --python-exit-code 1 --python examples/starter.py -- /tmp/starter        -> /tmp/starter/starter.blend  (a few seconds)
   tools/sound.py make /tmp/starter/sound.json --out /tmp/starter/sound.wav
-  AUDIO=/tmp/starter/sound.wav tools/render.sh /tmp/starter/starter.blend /tmp/starter/starter.mp4 1 60 540x968
+  python3 tools/render.py /tmp/starter/starter.blend /tmp/starter/starter.mp4 1 60 540x968 --audio /tmp/starter/sound.wav
 
 It touches every part of the kit, in the order a real scene uses it. Copy it to <project>/scripts/escena.py, replace the drawn pictures by
 the real cut-outs and the numbers by the ones measured in the video. Finished versions: examples/demonia-alada/ (a character) and examples/puesto-ramen/ (a place).

@@ -24,7 +24,7 @@ size = f"{even(h * W / H)}x{even(h)}"; step = 2 if a.draft else 1
 def ff(*x): subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, x)], check=True)
 
 
-def blender(d, i, *more): return subprocess.Popen(["blender", "-b", os.path.abspath(a.blend), "--python-exit-code", "1", "--python", HERE + "/blender/frames.py", "--", "--out", d, "--size", size, "--samples", str(a.samples), *map(str, more)], stdout=open(f"{d}/log_{i}.txt", "w"), stderr=subprocess.STDOUT)
+def blender(d, i, *more): return subprocess.Popen([find_blender.exe(), "-b", os.path.abspath(a.blend), "--python-exit-code", "1", "--python", HERE + "/blender/frames.py", "--", "--out", d, "--size", size, "--samples", str(a.samples), *map(str, more)], stdout=open(f"{d}/log_{i}.txt", "w"), stderr=subprocess.STDOUT)
 
 
 def render(d, sets, want):
@@ -35,7 +35,7 @@ def render(d, sets, want):
     print(f"{len(have)} frames of {size} in {time.time() - t:.0f} s"); return have
 
 
-sys.path.insert(0, HERE); import comfy
+sys.path.insert(0, HERE); import comfy, find_blender
 if not a.reuse: comfy.room()
 tmp = a.keep or a.reuse or tempfile.mkdtemp(prefix="portrait_"); os.makedirs(tmp, exist_ok=True); tmp = os.path.abspath(tmp)
 try:

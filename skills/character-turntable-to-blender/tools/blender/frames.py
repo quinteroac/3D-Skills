@@ -3,7 +3,7 @@
 --orbit DEG turns the camera around the origin by DEG over the range (a turntable of the simulated character).
 --orbit-keys vistas/views.json (or 1=0,35=90,...) follows the uneven turn of a generated video, for side-by-side checks.
 --zoom F multiplies the lens.
-The sun turns with the camera, as if the character were on the turntable.  --hold N freezes the character at frame N while the camera orbits.  Files: DIR/0001.png ...  render.sh splits the range.
+The sun turns with the camera, as if the character were on the turntable.  --hold N freezes the character at frame N while the camera orbits.  Files: DIR/0001.png ...  render.py splits the range.
 --resume leaves the frames that are already there. A frame of one flat colour is rendered again, and stops the render if it stays so (safe.py);
 --blank-ok if the shot has them on purpose.
 """

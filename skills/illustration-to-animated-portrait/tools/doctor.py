@@ -4,8 +4,8 @@
 Checks the programs, the ComfyUI server (COMFY_URL), the nodes and the model files of each stage. Missing files are printed with
 their official download link and the models/ subfolder they belong to; --links prints all of them. Music made with ACE Music: https://acemusic.ai
 """
-import os, shutil, subprocess, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import os, shutil, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import find_blender
 HF = "https://huggingface.co/Comfy-Org/"; H3, H3I = HF + "MiniMax-H3/resolve/main/", HF + "MiniMax-H3-Image/resolve/main/"
 #        stage, loader node, field, name contains (all of them), link (its last folder = subfolder of models/)
 MODELS = [("drawings", "CLIPLoader", "clip_name", ("qwen3vl_32b_minimax_h3",), H3 + "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"),
@@ -22,9 +22,9 @@ def say(ok, what, more=""):
     global bad; bad += not ok; print(("ok      " if ok else "MISSING ") + what + (f"   {more}" if more else ""))
 
 
+say(sys.version_info >= (3, 10), f"python3 {sys.version.split()[0]}", "" if sys.version_info >= (3, 10) else "3.10 or newer")
 for exe, why in (("blender", "the scene and the renders (5.x; tested with 5.3)"), ("ffmpeg", "videos and sound"), ("ffprobe", "comes with ffmpeg"), ("uv", "runs the numpy tools with their own dependencies")):
-    p = shutil.which(exe); v = ""
-    if p and exe == "blender": v = next((l for l in subprocess.run([p, "--version"], capture_output=True, text=True).stdout.splitlines() if l.startswith("Blender")), "")
+    v = find_blender.about() if exe == "blender" else ""; p = v if exe == "blender" else shutil.which(exe)
     say(bool(p), exe, v or ("" if p else why))
 import comfy
 try: v = comfy._get("/system_stats"); up = True

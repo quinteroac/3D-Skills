@@ -78,7 +78,7 @@ The links are for Claude Code. Other agents can read the `SKILL.md` files from t
 
 ## Requirements
 
-- [Blender](https://www.blender.org/download/) 5 (not for the short film), `ffmpeg`, Python 3.10 or newer and [`uv`](https://docs.astral.sh/uv/). The first five skills use `uv` to fetch Python packages.
+- [Blender](https://www.blender.org/download/) 5 (not for the short film), `ffmpeg`, Python 3.10 or newer and [`uv`](https://docs.astral.sh/uv/). The first five skills use `uv` to fetch Python packages. The tools also find Blender when it is an application of a Mac and not a command; `BLENDER=/path` chooses another.
 - For the interactive scene, use preinstalled Python packages and optional loopback ComfyUI with SAM3 and FLUX.2 Klein.
 - For the AI stages of the other skills, [ComfyUI](https://github.com/comfyanonymous/ComfyUI) with MiniMax H3. `COMFY_URL` selects another server. Another image editor or video model can take its place; each skill says from which stage it is no longer needed.
 - Only for new songs, in the animated portrait and the short film, [ACE Music v1 Flash](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash) in ComfyUI, 6.9 GB. It has its own licence.

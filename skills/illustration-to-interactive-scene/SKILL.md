@@ -16,6 +16,8 @@ export UV_OFFLINE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 python3 tools/doctor.py
 ```
 
+The tools use the `blender` command or, on a Mac, the application. `BLENDER=/path` chooses another.
+
 For image work see [local layers](references/layers.md). Require only the workflows you will run, e.g. `python3 tools/doctor.py --require segment edit`. A prepared project rebuilds with ComfyUI stopped. The HTML includes its player. Godot, Node, a browser, OpenCV, NumPy and SciPy are optional for the core build. The skill itself supplies no language model.
 
 ## Build the requested shot

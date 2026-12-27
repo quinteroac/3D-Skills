@@ -20,7 +20,7 @@ The scan is a measuring aid. It has melted hair, fused clothes and no usable top
 python3 tools/doctor.py
 ```
 
-It lists the programs (Blender 5, ffmpeg, uv), the ComfyUI server and the models each stage needs, with official download links for whatever is missing. `COMFY_URL` selects another server. Tools marked `uv run` carry their own dependencies.
+It lists the programs (Blender 5, ffmpeg, uv), the ComfyUI server and the models each stage needs, with official download links for whatever is missing. `COMFY_URL` selects another server. If `blender` is not a command here, as is usual on a Mac, it prints where Blender is: write that path, in quotes, wherever a command says `blender`. The tools find it by themselves, and `BLENDER=/path` chooses another. Tools marked `uv run` carry their own dependencies.
 
 Check the Blender side before starting: `blender -b --python-exit-code 1 --python examples/starter.py -- /tmp/starter.blend` builds a small complete character in seconds. `--python-exit-code 1` goes in every Blender command, before `--python`: without it Blender ends with 0 even if the script fails, and the error passes for a success.
 
@@ -75,7 +75,7 @@ python3 $T/comfy.py free
 
 - `views.py` finds the frames at 0, 90, 180 and 270 degrees and gives every other frame its angle from the measured width, because generated turns speed up and slow down. Open `vistas/_sheet.png`. If a side view is not an exact profile, pass `--frames front=0,left=34,back=61,right=87`.
 - `slices.py` prints, for every height, the centre and half width/depth of each contour. That is the table for `loft()`.
-- `comfy.py free` releases the video memory. Always run it before using Blender on the same GPU: without memory EEVEE writes blank pictures and reports no error. `render.sh` does it by itself when ComfyUI is idle, renders the blank frames again, and goes on where it was if the same command is repeated after a stop.
+- `comfy.py free` releases the video memory. Always run it before using Blender on the same GPU: without memory EEVEE writes blank pictures and reports no error. `render.py` does it by itself when ComfyUI is idle, renders the blank frames again, and goes on where it was if the same command is repeated after a stop.
 
 ## 4. Face textures
 
@@ -119,9 +119,9 @@ blender -b maid.blend --python-exit-code 1 --python $T/blender/physcheck.py
 ```
 blender -b maid.blend --python-exit-code 1 --python $T/blender/shots.py -- --out /tmp/c --angles 0,45,90,135,180,225,270,315
 uv run -q --script $T/compare.py vistas /tmp/c renders/comparacion.png front=0,a045=45,left=90,a135=135,back=180,a225=225,right=270,a315=315
-JOBS=4 $T/render.sh maid.blend renders/demo.mp4 1 264 1080x1920
-$T/render.sh maid.blend renders/giro.mp4 1 120 1080x1920 --hold 1 --orbit 360
-$T/render.sh maid.blend /tmp/sync.mp4 1 124 768x1344 --hold 1 --orbit-keys vistas/views.json --zoom 1.18
+python3 $T/render.py maid.blend renders/demo.mp4 1 264 1080x1920 --jobs 4
+python3 $T/render.py maid.blend renders/giro.mp4 1 120 1080x1920 --hold 1 --orbit 360
+python3 $T/render.py maid.blend /tmp/sync.mp4 1 124 768x1344 --hold 1 --orbit-keys vistas/views.json --zoom 1.18
 ffmpeg -i video/turntable.mp4 -i /tmp/sync.mp4 -filter_complex hstack renders/video_vs_model.mp4
 ```
 

@@ -4,8 +4,8 @@
 Checks the programs, the ComfyUI server (COMFY_URL), the nodes and the model files each stage uses. Missing files are printed
 with their official download link and the models/ subfolder they belong to; --links prints all of them.
 """
-import os, shutil, subprocess, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import os, shutil, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import find_blender
 HF = "https://huggingface.co/Comfy-Org/"
 H3, H3I, PX = HF + "MiniMax-H3/resolve/main/", HF + "MiniMax-H3-Image/resolve/main/", HF + "Pixal3D/resolve/main/"
 #        stage       loader node, field, name contains (all of them), link (the last folder in the link = subfolder of models/)
@@ -30,9 +30,9 @@ def say(ok, what, more=""):
     global bad; bad += not ok; print(("ok      " if ok else "MISSING ") + what + (f"   {more}" if more else ""))
 
 
+say(sys.version_info >= (3, 10), f"python3 {sys.version.split()[0]}", "" if sys.version_info >= (3, 10) else "3.10 or newer")
 for exe, why in (("blender", "model, physics, renders (5.x; tested with 5.3)"), ("ffmpeg", "frames and videos"), ("uv", "runs the numpy tools with their own dependencies")):
-    p = shutil.which(exe); v = ""
-    if p and exe == "blender": v = next((l for l in subprocess.run([p, "--version"], capture_output=True, text=True).stdout.splitlines() if l.startswith("Blender")), "")
+    v = find_blender.about() if exe == "blender" else ""; p = v if exe == "blender" else shutil.which(exe)
     say(bool(p), exe, v or ("" if p else why))
 import comfy
 try: v = comfy._get("/system_stats"); up = True
@@ -49,8 +49,8 @@ for stage, node, field, part, link in MODELS:
         try: have = [x for x in comfy.options(node, field) if all(q in x.lower() for q in ((part,) if isinstance(part, str) else part))]
         except (SystemExit, Exception): pass
         if have: print(f"ok      {stage}: {have[0]}")
-        elif "optional" in stage: print(f"absent  {stage}: {part if isinstance(part, str) else " + ".join(part)}")
-        else: say(False, f"{stage}: {part if isinstance(part, str) else " + ".join(part)}")
+        elif "optional" in stage: print(f"absent  {stage}: {part if isinstance(part, str) else ' + '.join(part)}")
+        else: say(False, f"{stage}: {part if isinstance(part, str) else ' + '.join(part)}")
     else: print(f"?       {stage}: {part if isinstance(part, str) else ' + '.join(part)}")
     if not have or "--links" in sys.argv: print(f"          models/{link.split('/')[-2]}/  <-  {link}")
 print("\nReady." if not bad else f"\n{bad} thing(s) missing."); sys.exit(bool(bad))

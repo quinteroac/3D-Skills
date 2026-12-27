@@ -25,4 +25,4 @@ def still(path, blank_ok=False, tries=3):
         r.filepath = os.path.abspath(part); bpy.ops.render.render(write_still=True); span, light = look(part)
         if span > .012 or blank_ok or last["light"] is not None and (last["light"] < .03 or last["light"] > .97): last["light"] = light; os.replace(part, path); return
         if i + 1 < tries: print(f"{os.path.basename(path)} came out flat: again", flush=True); time.sleep(4 * (i + 1))
-    os.remove(part); print(f"\n{os.path.basename(path)} is one flat colour after {tries} tries. The video memory is full (python3 tools/comfy.py free, or fewer JOBS), or nothing is in front of the camera in that frame. If it has to be flat: --blank-ok", file=sys.stderr, flush=True); raise SystemExit(1)
+    os.remove(part); print(f"\n{os.path.basename(path)} is one flat colour after {tries} tries. The video memory is full (python3 tools/comfy.py free, or fewer processes at once), or nothing is in front of the camera in that frame. If it has to be flat: --blank-ok", file=sys.stderr, flush=True); raise SystemExit(1)

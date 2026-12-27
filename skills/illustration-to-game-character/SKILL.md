@@ -24,7 +24,7 @@ illustration -> clean master on green -> layers with the hidden parts painted in
 python3 tools/doctor.py
 ```
 
-It lists the programs (Blender 5, ffmpeg, uv), the ComfyUI server and the models, with official links for what is missing. `COMFY_URL` selects another server. Tools that need numpy carry their own dependencies: run them directly or with `uv run -q --script`.
+It lists the programs (Blender 5, ffmpeg, uv), the ComfyUI server and the models, with official links for what is missing. `COMFY_URL` selects another server. If `blender` is not a command here, as is usual on a Mac, it prints where Blender is: write that path, in quotes, wherever a command says `blender`. The tools find it by themselves, and `BLENDER=/path` chooses another. Tools that need numpy carry their own dependencies: run them directly or with `uv run -q --script`.
 
 Try everything after the drawing stage with a fox drawn by code, without any AI model, in about 15 seconds:
 

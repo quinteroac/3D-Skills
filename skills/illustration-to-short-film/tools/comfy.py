@@ -115,7 +115,7 @@ def room(need=3000):
         for _ in range(20):
             if left() >= need: break
             time.sleep(.5)
-    now = left(); print(f"video memory: {mb} MB were free, now {now}" + ("" if now >= need else ". Another program is using it: the render can be slow or come out blank; fewer JOBS help")); return now
+    now = left(); print(f"video memory: {mb} MB were free, now {now}" + ("" if now >= need else ". Another program is using it: the render can be slow or come out blank; fewer processes (--jobs) help")); return now
 
 
 if __name__ == "__main__":

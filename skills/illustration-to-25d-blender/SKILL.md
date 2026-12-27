@@ -27,14 +27,14 @@ illustration -> keyframes -> H3 video -> measurements (head path, beats, poses)
 python3 tools/doctor.py
 ```
 
-It lists the programs (Blender 5, ffmpeg, uv), the ComfyUI server and the models that each stage needs, with official download links for whatever is missing. `COMFY_URL` selects another server. The `.py` tools that need numpy carry their own dependencies: run them directly or with `uv run -q --script`.
+It lists the programs (Blender 5, ffmpeg, uv), the ComfyUI server and the models that each stage needs, with official download links for whatever is missing. `COMFY_URL` selects another server. If `blender` is not a command here, as is usual on a Mac, it prints where Blender is: write that path, in quotes, wherever a command says `blender`. The tools find it by themselves, and `BLENDER=/path` chooses another. The `.py` tools that need numpy carry their own dependencies: run them directly or with `uv run -q --script`.
 
 Check the Blender side with a scene that needs no AI model and builds in seconds:
 
 ```
 blender -b --factory-startup --python-exit-code 1 --python examples/starter.py -- /tmp/starter
 tools/sound.py make /tmp/starter/sound.json --out /tmp/starter/sound.wav
-JOBS=2 AUDIO=/tmp/starter/sound.wav tools/render.sh /tmp/starter/starter.blend /tmp/starter/starter.mp4 1 60 360x646 --samples 8
+python3 tools/render.py /tmp/starter/starter.blend /tmp/starter/starter.mp4 1 60 360x646 --jobs 2 --audio /tmp/starter/sound.wav --samples 8
 ```
 
 `--python-exit-code 1` goes in every Blender command, before `--python`: without it Blender ends with 0 even if the script fails, and the error passes for a success.
@@ -188,7 +188,7 @@ $T/check.sh demonia.blend video/h3.mp4 analisis/comp.jpg 1,13,25,37,48,61
 Before the final render, make one full pass in low resolution and look for cuts in two ways, by eye and with a number:
 
 ```
-JOBS=3 KEEP=/tmp/lo $T/render.sh demonia.blend /tmp/lo.mp4 1 124 360x646 --samples 8
+python3 $T/render.py demonia.blend /tmp/lo.mp4 1 124 360x646 --keep /tmp/lo --samples 8
 python3 $T/sheet.py /tmp/lo.mp4 analisis/fundido.jpg --every 1 --from 34 --to 45 --cols 6
 $T/cuts.py /tmp/lo.mp4 --ref video/h3.mp4 --poses analisis/movimiento.npz
 ```
@@ -208,13 +208,13 @@ The score says what sounds and takes the moments from what was measured: every w
 ## 10. Render and deliver
 
 ```
-JOBS=3 AUDIO=renders/sonido.wav $T/render.sh demonia.blend renders/final.mp4 1 124 1080x1936
+python3 $T/render.py demonia.blend renders/final.mp4 1 124 1080x1936 --audio renders/sonido.wav
 $T/sidebyside.sh video/h3.mp4 renders/final.mp4 renders/lado_a_lado.mp4 renders/lado_a_lado.jpg
 ```
 
 To show how the shot is built, render it from the side: `blender -b demonia.blend --python-exit-code 1 --python $T/blender/side.py -- --out $PWD/renders/capas_en_3d.png --frame 48`.
 
-**Video memory.** A ComfyUI model that is still loaded leaves none for Blender: a frame that takes 3 seconds takes 80, or comes out blank without any error. `render.sh` and `check.sh` ask ComfyUI to let its models go when it is idle, look at every frame, and render the flat ones again. If a render stops half way, the same command goes on from the frames that are done. If it still fails, lower `JOBS`.
+**Video memory.** A ComfyUI model that is still loaded leaves none for Blender: a frame that takes 3 seconds takes 80, or comes out blank without any error. `render.py` and `check.sh` ask ComfyUI to let its models go when it is idle, look at every frame, and render the flat ones again. If a render stops half way, the same command goes on from the frames that are done. If it still fails, use fewer `--jobs`.
 
 **Several shots.** Each one is its own project folder and its own scene. `film.py` joins them, with cuts or dissolves and one sound over everything:
 

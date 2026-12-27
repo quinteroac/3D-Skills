@@ -2,12 +2,12 @@
 
 import argparse
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
 
 from compile_scene import compile_project
+import find_blender
 
 HERE = Path(__file__).resolve().parent
 
@@ -45,7 +45,7 @@ def main():
             json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False)
         )
     command = [
-        os.environ.get("BLENDER", "blender"),
+        find_blender.exe(),
         "-b",
         "--factory-startup",
         "--offline-mode",

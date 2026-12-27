@@ -24,8 +24,8 @@
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| A render that crawls (80 s a frame instead of 3), "came out flat", or Blender crashes | no video memory: ComfyUI keeps its models loaded, or is working | `render.sh` frees it if ComfyUI is idle. If not, wait for its queue to be empty, lower `JOBS`, and repeat the same command: it goes on where it was |
-| A frame has to be black or white on purpose, and the render stops | `safe.py` takes a flat frame for a failure, unless the shot was fading | `--blank-ok` at the end of the `render.sh` command |
+| A render that crawls (80 s a frame instead of 3), "came out flat", or Blender crashes | no video memory: ComfyUI keeps its models loaded, or is working | `render.py` frees it if ComfyUI is idle. If not, wait for its queue to be empty, use fewer `--jobs`, and repeat the same command: it goes on where it was |
+| A frame has to be black or white on purpose, and the render stops | `safe.py` takes a flat frame for a failure, unless the shot was fading | `--blank-ok` at the end of the `render.py` command |
 | Double edge on a table or an eave when the camera comes closer | the closed copy of the background repeats the thing in front | `background(..., behind="capas/detras.png")`, the plate without it |
 | The camera of `signals.py` follows the character | no clean plate to compare with | `"plate"` in `medir.json`, with the same framing as the video |
 | A painted lamp gets grey instead of going off | its box is too small, or `amount` under 1 | a box a little larger than its glow, `power=1.15` |

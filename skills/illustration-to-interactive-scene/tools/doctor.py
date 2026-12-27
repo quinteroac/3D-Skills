@@ -2,10 +2,9 @@
 
 import argparse
 import importlib.util
-import os
 import shutil
-import subprocess
 import sys
+import find_blender
 from local_comfy import Local
 
 p = argparse.ArgumentParser(description=__doc__)
@@ -24,10 +23,10 @@ check("python", sys.version.split()[0] if sys.version_info >= (3, 10) else None)
 check("PIL", importlib.util.find_spec("PIL") and "installed")
 check("face", "numpy + scipy" if all(importlib.util.find_spec(m) for m in ["scipy", "numpy"]) else None)
 check("track", "OpenCV" if importlib.util.find_spec("cv2") else None)
-check("godot", shutil.which("godot") or shutil.which("godot4"))
+GODOT = ["godot", "godot4", "/Applications/Godot.app/Contents/MacOS/Godot"]
+check("godot", next(filter(None, map(shutil.which, GODOT)), None))
 check("ffmpeg", shutil.which("ffmpeg"))
-blender = shutil.which(os.environ.get("BLENDER", "blender"))
-version = subprocess.check_output([blender, "--version"], text=True).splitlines()[0] if blender else ""
+version = find_blender.about()
 check("blender", version if version.startswith("Blender 5.") else None)
 try:
     c = Local()

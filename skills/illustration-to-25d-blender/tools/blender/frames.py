@@ -1,5 +1,5 @@
 """Render frames of a scene with its own camera:  blender -b scene.blend --python-exit-code 1 --python frames.py -- --out DIR --start 1 --end 124 [--step 1] [--only 1,40,80] [--res 540x968] [--samples 16] [--no-blur] [--resume]
-Files: DIR/0001.png ...   tools/render.sh splits the range over several processes. --resume leaves the frames that are already there.
+Files: DIR/0001.png ...   tools/render.py splits the range over several processes. --resume leaves the frames that are already there.
 A frame of one flat colour is rendered again, and stops the render if it stays so (safe.py); --blank-ok if the shot has them on purpose."""
 import argparse, os, sys
 import bpy

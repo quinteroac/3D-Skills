@@ -1,5 +1,6 @@
 """Chrome or Chromium without a window, driven through its DevTools protocol (standard library only). Used by shot.py and film.py."""
-import base64, json, os, secrets, shutil, socket, struct, subprocess, tempfile, time, urllib.request
+import base64, json, os, secrets, shutil, socket, struct, subprocess, sys, tempfile, time, urllib.request
+NAMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "microsoft-edge", *(f"/Applications/{n}.app/Contents/MacOS/{n}" for n in ("Google Chrome", "Chromium", "Microsoft Edge")))      # commands, and the applications of a Mac
 
 
 class Tab:                                                                # the few lines of WebSocket that the DevTools protocol needs
@@ -38,9 +39,9 @@ class Chrome:
     def __init__(self, W, H, gpu=False, scale=1): self.W, self.H, self.gpu, self.scale = W, H, gpu, scale
 
     def __enter__(self):
-        exe = os.environ.get("CHROME") or next((shutil.which(x) for x in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "microsoft-edge") if shutil.which(x)), None)
+        exe = os.environ.get("CHROME") or next((shutil.which(x) for x in NAMES if shutil.which(x)), None)
         if not exe: raise SystemExit("no Chrome or Chromium found; set CHROME=/path")
-        self.tmp = tempfile.mkdtemp(prefix="shot_"); flags = ["--ignore-gpu-blocklist", "--use-angle=gl-egl"] if self.gpu else ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+        self.tmp = tempfile.mkdtemp(prefix="shot_"); flags = ["--ignore-gpu-blocklist", "--use-angle=" + ("metal" if sys.platform == "darwin" else "gl-egl")] if self.gpu else ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
         self.pr = subprocess.Popen([exe, "--headless=new", "--no-first-run", "--remote-debugging-port=0", f"--user-data-dir={self.tmp}", f"--window-size={self.W},{self.H}", *flags, "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             f = os.path.join(self.tmp, "DevToolsActivePort"); t0 = time.time()

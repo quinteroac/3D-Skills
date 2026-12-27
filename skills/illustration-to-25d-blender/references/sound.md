@@ -7,7 +7,7 @@ $T/sound.py hear video/h3.mp4 --out analisis/golpes.json        when things soun
 $T/sound.py list                                                every sound, with its parameters
 $T/sound.py try wings --out /tmp/wings.wav size=1.4 pitch=.8    one alone
 $T/sound.py make sonido.json --out renders/sonido.wav           the score -> 48 kHz stereo, exactly as long as the picture
-AUDIO=renders/sonido.wav $T/render.sh scene.blend renders/final.mp4 1 124
+python3 $T/render.py scene.blend renders/final.mp4 1 124 --audio renders/sonido.wav
 ```
 
 ## Which sound: H3's or this one?
